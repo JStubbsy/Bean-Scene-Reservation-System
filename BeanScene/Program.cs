@@ -26,7 +26,7 @@ namespace BeanScene
                 options.Password.RequireDigit = true;
                 options.Password.RequireNonAlphanumeric = true;
             })
-                .AddRoles<IdentityRole>()                        // 
+                .AddRoles<IdentityRole>()                        //
                 .AddEntityFrameworkStores<ApplicationDbContext>();
             builder.Services.AddControllersWithViews();
 

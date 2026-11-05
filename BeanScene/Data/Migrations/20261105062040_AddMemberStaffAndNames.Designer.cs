@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace BeanScene.Data.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261105051459_AddMemberStaffAndNames")]
+    [Migration("20261105062040_AddMemberStaffAndNames")]
     partial class AddMemberStaffAndNames
     {
         /// <inheritdoc />
