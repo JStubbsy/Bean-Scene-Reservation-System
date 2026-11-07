@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace BeanScene.Models
 {
@@ -11,9 +12,11 @@ namespace BeanScene.Models
         public int StaffId { get; set; }
 
         [Required]
-        [DeleteBehavior(DeleteBehavior.Restrict)]  // Stops cascade delete action
-        public required ApplicationUser AspNetUser { get; set; }
+        public required string AspNetUserId { get; set; } = string.Empty;
 
-        public string AspNetUserId { get; set; } = string.Empty;
+        [ForeignKey(nameof(AspNetUserId))]
+        [DeleteBehavior(DeleteBehavior.Restrict)]  // Stops cascade delete action
+        public ApplicationUser? AspNetUser { get; set; }
+
     }
 }
