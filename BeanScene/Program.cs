@@ -20,19 +20,18 @@ namespace BeanScene
             builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
             {
                 options.SignIn.RequireConfirmedAccount = true;
-                options.Password.RequiredLength = 12;           // password policy from your data dictionary
+                options.Password.RequiredLength = 12;           // password policy
                 options.Password.RequireUppercase = true;
                 options.Password.RequireLowercase = true;
                 options.Password.RequireDigit = true;
                 options.Password.RequireNonAlphanumeric = true;
             })
-                .AddRoles<IdentityRole>()                        //
+                .AddRoles<IdentityRole>()                        
                 .AddEntityFrameworkStores<ApplicationDbContext>();
             builder.Services.AddControllersWithViews();
 
             var app = builder.Build();
 
-            app.UseAuthentication();
             // Seed the three roles (Manager, Staff, Member)
             using (var scope = app.Services.CreateScope())
             {
@@ -54,6 +53,7 @@ namespace BeanScene
             app.UseHttpsRedirection();
             app.UseRouting();
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapStaticAssets();

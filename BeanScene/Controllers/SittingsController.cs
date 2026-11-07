@@ -3,7 +3,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using BeanScene.Models;
 using BeanScene.Data;
+using Microsoft.AspNetCore.Authorization;
 
+[Authorize(Roles = "Manager")]
 public class SittingsController : Controller
 {
     private readonly ApplicationDbContext _context;
