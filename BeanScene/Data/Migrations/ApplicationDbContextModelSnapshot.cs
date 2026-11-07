@@ -117,6 +117,62 @@ namespace BeanScene.Data.Migrations
                     b.ToTable("Member");
                 });
 
+            modelBuilder.Entity("BeanScene.Models.Sitting", b =>
+                {
+                    b.Property<int>("SittingId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SittingId"));
+
+                    b.Property<int>("Capacity")
+                        .HasColumnType("int");
+
+                    b.Property<TimeOnly>("EndTime")
+                        .HasColumnType("time");
+
+                    b.Property<bool>("IsClosed")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("ScheduledBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("SittingDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("SittingTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<TimeOnly>("StartTime")
+                        .HasColumnType("time");
+
+                    b.HasKey("SittingId");
+
+                    b.HasIndex("ScheduledBy");
+
+                    b.HasIndex("SittingTypeId");
+
+                    b.ToTable("Sittings");
+                });
+
+            modelBuilder.Entity("BeanScene.Models.SittingType", b =>
+                {
+                    b.Property<int>("SittingTypeId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SittingTypeId"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("SittingTypeId");
+
+                    b.ToTable("SittingTypes");
+                });
+
             modelBuilder.Entity("BeanScene.Models.Staff", b =>
                 {
                     b.Property<int>("StaffId")
@@ -285,6 +341,25 @@ namespace BeanScene.Data.Migrations
                     b.Navigation("AspNetUser");
                 });
 
+            modelBuilder.Entity("BeanScene.Models.Sitting", b =>
+                {
+                    b.HasOne("BeanScene.Models.Staff", "ScheduledByStaff")
+                        .WithMany()
+                        .HasForeignKey("ScheduledBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BeanScene.Models.SittingType", "SittingType")
+                        .WithMany("Sittings")
+                        .HasForeignKey("SittingTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ScheduledByStaff");
+
+                    b.Navigation("SittingType");
+                });
+
             modelBuilder.Entity("BeanScene.Models.Staff", b =>
                 {
                     b.HasOne("BeanScene.Models.ApplicationUser", "AspNetUser")
@@ -352,6 +427,11 @@ namespace BeanScene.Data.Migrations
                     b.Navigation("Member");
 
                     b.Navigation("Staff");
+                });
+
+            modelBuilder.Entity("BeanScene.Models.SittingType", b =>
+                {
+                    b.Navigation("Sittings");
                 });
 #pragma warning restore 612, 618
         }
