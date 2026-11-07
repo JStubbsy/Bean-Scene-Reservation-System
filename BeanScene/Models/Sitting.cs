@@ -1,0 +1,43 @@
+﻿using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace BeanScene.Models
+{
+    public class Sitting
+    {
+        [Key]
+        public int SittingId { get; set; }
+
+        [Required]
+        [ForeignKey(nameof(ScheduledByStaff))]
+        public int ScheduledBy { get; set; }
+
+        [Required]
+        [ForeignKey(nameof(SittingType))]
+        public int SittingTypeId { get; set; }
+
+        [Required]
+        [DataType(DataType.Date)]
+        public DateOnly SittingDate { get; set; }
+
+        [Required]
+        [DataType(DataType.Time)]
+        public TimeOnly StartTime { get; set; }
+
+        [Required]
+        [DataType(DataType.Time)]
+        public TimeOnly EndTime { get; set; }
+
+        [Required]
+        [Range(1, 100, ErrorMessage = "Capacity must be between 1 and 100.")]
+        public int Capacity { get; set; }
+        public bool IsClosed { get; set; }
+
+        [DeleteBehavior(DeleteBehavior.Restrict)]  // Stop cascade delete
+        public SittingType? SittingType { get; set; }
+
+        [DeleteBehavior(DeleteBehavior.Restrict)]
+        public Staff? ScheduledByStaff { get; set; }
+    }
+}
