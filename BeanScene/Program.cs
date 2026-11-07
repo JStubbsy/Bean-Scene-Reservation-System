@@ -32,15 +32,11 @@ namespace BeanScene
 
             var app = builder.Build();
 
+            app.UseAuthentication();
             // Seed the three roles (Manager, Staff, Member)
             using (var scope = app.Services.CreateScope())
             {
-                var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-                foreach (var role in new[] { "Manager", "Staff", "Member" })
-                {
-                    if (!await roleManager.RoleExistsAsync(role))
-                        await roleManager.CreateAsync(new IdentityRole(role));
-                }
+                await DbSeeder.SeedAsync(scope.ServiceProvider, app.Configuration);
             }
 
             // Configure the HTTP request pipeline.
