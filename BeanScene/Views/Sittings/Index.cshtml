@@ -1,22 +1,22 @@
 @model IEnumerable<BeanScene.Models.Sitting>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Manage Sittings";
 }
 
-<h1>Index</h1>
+<h1>@ViewData["Title"]</h1>
 
 <p>
-    <a asp-action="Create">Create New</a>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>
+        Create New</a>
 </p>
+
 <table class="table">
     <thead>
         <tr>
             <th>
-                @Html.DisplayNameFor(model => model.ScheduledBy)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.SittingTypeId)
+                @Html.DisplayNameFor(model => model.SittingType)
             </th>
             <th>
                 @Html.DisplayNameFor(model => model.SittingDate)
@@ -33,12 +33,6 @@
             <th>
                 @Html.DisplayNameFor(model => model.IsClosed)
             </th>
-            <th>
-                @Html.DisplayNameFor(model => model.SittingType)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.ScheduledByStaff)
-            </th>
             <th></th>
         </tr>
     </thead>
@@ -46,10 +40,7 @@
 @foreach (var item in Model) {
         <tr>
             <td>
-                @Html.DisplayFor(model => item.ScheduledBy)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.SittingTypeId)
+                @Html.DisplayFor(model => item.SittingType!.Name)
             </td>
             <td>
                 @Html.DisplayFor(model => item.SittingDate)
@@ -66,16 +57,17 @@
             <td>
                 @Html.DisplayFor(model => item.IsClosed)
             </td>
-            <td>
-                @Html.DisplayFor(model => item.SittingType)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.ScheduledByStaff)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.SittingId">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.SittingId">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.SittingId">Delete</a>
+
+            <td class="nowrap">
+                    <a asp-action="Edit" asp-route-sittingid="@item.SittingId" class="btn btn-sm btn-outline-primary" aria-label="Edit" title="Edit">
+                        <i class="bi bi-pencil-fill"></i>
+                </a>
+                    <a asp-action="Details" asp-route-sittingid="@item.SittingId" class="btn btn-sm btn-outline-secondary" aria-label="Details" title="Details">
+                        <i class="bi bi-book-half"></i>
+                    </a>
+                    <a asp-action="Delete" asp-route-sittingid="@item.SittingId" class="btn btn-sm btn-outline-danger" aria-label="Delete" title="Delete">
+                        <i class="bi bi-trash-fill"></i>
+                    </a>
             </td>
         </tr>
 }
