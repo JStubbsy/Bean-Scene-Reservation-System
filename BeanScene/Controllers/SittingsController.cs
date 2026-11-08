@@ -1,9 +1,10 @@
 
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using BeanScene.Models;
 using BeanScene.Data;
+using BeanScene.Models;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 
 [Authorize(Roles = "Manager")]
 public class SittingsController : Controller
@@ -18,7 +19,8 @@ public class SittingsController : Controller
     // GET: SITTINGS
     public async Task<IActionResult> Index()    
     {
-        return View(await _context.Sittings.ToListAsync());
+        var sittings = _context.Sittings.Include(s => s.SittingType);
+        return View(await sittings.ToListAsync());
     }
 
     // GET: SITTINGS/Details/5
@@ -29,8 +31,13 @@ public class SittingsController : Controller
             return NotFound();
         }
 
+        // Finds sitting via sittingid
         var sitting = await _context.Sittings
+            .Include(s => s.SittingType) // Load sitting type
+            .Include(s => s.ScheduledByStaff) // Load staff member
+                .ThenInclude(st => st.AspNetUser) // Loads staff member account to get their name
             .FirstOrDefaultAsync(m => m.SittingId == sittingid);
+
         if (sitting == null)
         {
             return NotFound();
@@ -40,8 +47,9 @@ public class SittingsController : Controller
     }
 
     // GET: SITTINGS/Create
-    public IActionResult Create()
+    public async Task<IActionResult> Create()
     {
+        await LoadDropdownsAsync();
         return View();
     }
 
@@ -50,14 +58,29 @@ public class SittingsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("SittingId,ScheduledBy,SittingTypeId,SittingDate,StartTime,EndTime,Capacity,IsClosed,SittingType,ScheduledByStaff")] Sitting sitting)
+    public async Task<IActionResult> Create([Bind("ScheduledBy,SittingTypeId,SittingDate,StartTime,EndTime,Capacity,IsClosed")] Sitting sitting)
     {
+        // Validation: Check if the sitting type exists in the database
+        if (!await _context.SittingTypes.AnyAsync(t => t.SittingTypeId == sitting.SittingTypeId))
+            ModelState.AddModelError("SittingTypeId", "Sitting type doesn't exist.");
+
+        // Validation: Checks if staff member who scheduled the sitting is in the database
+        if (!await _context.Staff.AnyAsync(s => s.StaffId == sitting.ScheduledBy))
+            ModelState.AddModelError("ScheduledBy", "Staff member doesn't exist.");
+
+        // The form only sends IDs, not the full related objects, so ignore these
+        // to stop them causing "required" validation errors
+        ModelState.Remove("SittingType");
+        ModelState.Remove("ScheduledByStaff");   
+
         if (ModelState.IsValid)
         {
             _context.Add(sitting);
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
+
+        await LoadDropdownsAsync();
         return View(sitting);
     }
 
@@ -70,10 +93,12 @@ public class SittingsController : Controller
         }
 
         var sitting = await _context.Sittings.FindAsync(sittingid);
+
         if (sitting == null)
         {
             return NotFound();
         }
+        await LoadDropdownsAsync();
         return View(sitting);
     }
 
@@ -88,6 +113,9 @@ public class SittingsController : Controller
         {
             return NotFound();
         }
+
+        ModelState.Remove("SittingType");
+        ModelState.Remove("ScheduledByStaff");
 
         if (ModelState.IsValid)
         {
@@ -109,6 +137,7 @@ public class SittingsController : Controller
             }
             return RedirectToAction(nameof(Index));
         }
+        await LoadDropdownsAsync();
         return View(sitting);
     }
 
@@ -120,8 +149,14 @@ public class SittingsController : Controller
             return NotFound();
         }
 
+        // Finds sitting via sittingid
+        // Example of eager loading
         var sitting = await _context.Sittings
+            .Include(s => s.SittingType) // Load sitting type
+            .Include(s => s.ScheduledByStaff) // Load staff member
+                .ThenInclude(st => st.AspNetUser) // Loads staff member account to get their name
             .FirstOrDefaultAsync(m => m.SittingId == sittingid);
+
         if (sitting == null)
         {
             return NotFound();
@@ -148,5 +183,20 @@ public class SittingsController : Controller
     private bool SittingExists(int? sittingid)
     {
         return _context.Sittings.Any(e => e.SittingId == sittingid);
+    }
+
+    private async Task LoadDropdownsAsync()
+    {
+        // Dropdown of sitting types (e.g. breakfast, lunch, dinner)
+        ViewData["SittingTypeList"] = new SelectList(_context.SittingTypes, "SittingTypeId", "Name");
+
+        // Get each staff member's ID and their full name from their account
+        var managers = await _context.Staff
+            .Include(s => s.AspNetUser)
+            .Select(s => new { s.StaffId, FullName = s.AspNetUser.FirstName + " " + s.AspNetUser.LastName })
+            .ToListAsync();
+
+        // Dropdown of staff names the user can pick from. Mainly focusing on manager
+        ViewData["StaffList"] = new SelectList(managers, "StaffId", "FullName");
     }
 }
