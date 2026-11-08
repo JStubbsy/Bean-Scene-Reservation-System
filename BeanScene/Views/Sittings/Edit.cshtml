@@ -1,0 +1,74 @@
+@model BeanScene.Models.Sitting
+
+@{
+    ViewData["Title"] = "Edit";
+}
+
+<h1>Edit</h1>
+
+<h4>Sitting</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="SittingId" />
+            <div class="form-group">
+                <label asp-for="ScheduledBy" class="control-label"></label>
+                <input asp-for="ScheduledBy" class="form-control" />
+                <span asp-validation-for="ScheduledBy" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="SittingTypeId" class="control-label"></label>
+                <input asp-for="SittingTypeId" class="form-control" />
+                <span asp-validation-for="SittingTypeId" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="SittingDate" class="control-label"></label>
+                <input asp-for="SittingDate" class="form-control" />
+                <span asp-validation-for="SittingDate" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="StartTime" class="control-label"></label>
+                <input asp-for="StartTime" class="form-control" />
+                <span asp-validation-for="StartTime" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="EndTime" class="control-label"></label>
+                <input asp-for="EndTime" class="form-control" />
+                <span asp-validation-for="EndTime" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Capacity" class="control-label"></label>
+                <input asp-for="Capacity" class="form-control" />
+                <span asp-validation-for="Capacity" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="IsClosed" class="control-label"></label>
+                <input asp-for="IsClosed" class="form-check-input" />
+                <span asp-validation-for="IsClosed" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="SittingType" class="control-label"></label>
+                <input asp-for="SittingType" class="form-control" />
+                <span asp-validation-for="SittingType" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="ScheduledByStaff" class="control-label"></label>
+                <input asp-for="ScheduledByStaff" class="form-control" />
+                <span asp-validation-for="ScheduledByStaff" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Save" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
