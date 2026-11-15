@@ -12,6 +12,37 @@
         Create New</a>
 </p>
 
+<form method="get" class="d-flex flex-wrap gap-2 mb-3">
+    @Html.Editor(
+        "search",                  // Field name
+        new                        // Additional options/data
+        {
+            htmlAttributes = new   // HTML attributes added to the <input>
+            {
+                placeholder = "Search...",
+                @class = "form-control form-control-sm w-auto",
+                aria_label = "Search for a sitting"
+            }
+        }
+    )
+
+    <input type="date" name="date" value="@Context.Request.Query["date"]"
+           class="form-control form-control-sm w-auto" aria-label="Show sittings from a specific date" />
+
+    <select name="order" class="form-select form-select-sm w-auto" aria-label="Sort sittings">
+        <option value="" selected="@(ViewData["SortOrder"] == null)">Sort soonest first</option> @* Sort table via upcoming sitting first*@
+        <option value="date_desc" selected="@((string?)ViewData["SortOrder"] == "date_desc")">Sort latest first</option> @* Sort table via latest sitting first*@
+    </select>
+
+    <button type="submit" class="btn btn-primary btn-sm">
+        <i class="bi bi-search me-1" aria-hidden="true"></i>Search
+    </button>
+    <a asp-action="Index" class="btn btn-secondary btn-sm">
+        <i class="bi bi-arrow-counterclockwise me-1"></i>
+        Reset
+    </a>
+</form>
+
 <table class="table">
     <thead>
         <tr>
