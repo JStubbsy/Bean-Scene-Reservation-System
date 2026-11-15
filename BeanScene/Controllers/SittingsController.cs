@@ -4,6 +4,7 @@ using BeanScene.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
 [Authorize(Roles = "Manager")]
@@ -17,9 +18,30 @@ public class SittingsController : Controller
     }
 
     // GET: SITTINGS
-    public async Task<IActionResult> Index()    
+    public async Task<IActionResult> Index(string? search, DateOnly? date, string? order)    
     {
-        var sittings = _context.Sittings.Include(s => s.SittingType);
+        IQueryable<Sitting> sittings = _context.Sittings.Include(s => s.SittingType);
+        
+        // Search by siting type name
+        if (!string.IsNullOrEmpty(search))
+        {
+            sittings = sittings.Where(s => s.SittingType!.Name.Contains(search));
+        }
+
+        // Only show sittings on or after the chosen date
+        if (date != null)
+        {
+            sittings = sittings.Where(s => s.SittingDate >= date);
+        }
+
+        // Sort by date, then start time
+        sittings = order == "date_desc" 
+            ? sittings.OrderByDescending(s => s.SittingDate).ThenByDescending(s => s.StartTime)
+            : sittings.OrderBy(s => s.SittingDate).ThenBy(s => s.StartTime);
+
+        // Remember sort choice
+        ViewData["SortOrder"] = order;
+        
         return View(await sittings.ToListAsync());
     }
 
