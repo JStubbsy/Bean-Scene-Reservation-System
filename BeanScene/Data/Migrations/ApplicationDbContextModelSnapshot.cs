@@ -323,6 +323,77 @@ namespace BeanScene.Data.Migrations
                     b.ToTable("Member");
                 });
 
+            modelBuilder.Entity("BeanScene.Models.Reservation", b =>
+                {
+                    b.Property<int>("ReservationId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ReservationId"));
+
+                    b.Property<int?>("CapturedBy")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ClientEmail")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("ClientFirstName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("ClientLastName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("ClientPhoneNumber")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("Duration")
+                        .HasColumnType("int");
+
+                    b.Property<int>("GuestCount")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MemberNo")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("ReservationStatus")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("SittingId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<TimeOnly>("StartTime")
+                        .HasColumnType("time");
+
+                    b.HasKey("ReservationId");
+
+                    b.HasIndex("CapturedBy");
+
+                    b.HasIndex("MemberNo");
+
+                    b.HasIndex("SittingId");
+
+                    b.ToTable("Reservations");
+                });
+
             modelBuilder.Entity("BeanScene.Models.Sitting", b =>
                 {
                     b.Property<int>("SittingId")
@@ -536,6 +607,21 @@ namespace BeanScene.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("ReservationTable", b =>
+                {
+                    b.Property<int>("ReservationId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TableId")
+                        .HasColumnType("nvarchar(3)");
+
+                    b.HasKey("ReservationId", "TableId");
+
+                    b.HasIndex("TableId");
+
+                    b.ToTable("ReservationTable");
+                });
+
             modelBuilder.Entity("BeanScene.Models.DiningTable", b =>
                 {
                     b.HasOne("BeanScene.Models.Area", "Area")
@@ -556,6 +642,31 @@ namespace BeanScene.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("AspNetUser");
+                });
+
+            modelBuilder.Entity("BeanScene.Models.Reservation", b =>
+                {
+                    b.HasOne("BeanScene.Models.Staff", "Staff")
+                        .WithMany()
+                        .HasForeignKey("CapturedBy")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("BeanScene.Models.Member", "Member")
+                        .WithMany("Reservations")
+                        .HasForeignKey("MemberNo")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("BeanScene.Models.Sitting", "Sitting")
+                        .WithMany("Reservations")
+                        .HasForeignKey("SittingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Member");
+
+                    b.Navigation("Sitting");
+
+                    b.Navigation("Staff");
                 });
 
             modelBuilder.Entity("BeanScene.Models.Sitting", b =>
@@ -639,6 +750,21 @@ namespace BeanScene.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("ReservationTable", b =>
+                {
+                    b.HasOne("BeanScene.Models.Reservation", null)
+                        .WithMany()
+                        .HasForeignKey("ReservationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BeanScene.Models.DiningTable", null)
+                        .WithMany()
+                        .HasForeignKey("TableId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("BeanScene.Models.ApplicationUser", b =>
                 {
                     b.Navigation("Member");
@@ -649,6 +775,16 @@ namespace BeanScene.Data.Migrations
             modelBuilder.Entity("BeanScene.Models.Area", b =>
                 {
                     b.Navigation("DiningTables");
+                });
+
+            modelBuilder.Entity("BeanScene.Models.Member", b =>
+                {
+                    b.Navigation("Reservations");
+                });
+
+            modelBuilder.Entity("BeanScene.Models.Sitting", b =>
+                {
+                    b.Navigation("Reservations");
                 });
 
             modelBuilder.Entity("BeanScene.Models.SittingType", b =>

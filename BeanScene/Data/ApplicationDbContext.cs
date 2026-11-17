@@ -12,6 +12,7 @@ namespace BeanScene.Data
         public DbSet<Sitting> Sittings { get; set; }
         public DbSet<Area> Areas { get; set; }
         public DbSet<DiningTable> DiningTables { get; set; }
+        public DbSet<Reservation> Reservations { get; set; }
 
         // Seed Area Locations
         protected override void OnModelCreating(ModelBuilder builder)
@@ -50,6 +51,19 @@ namespace BeanScene.Data
                     AreaId = 3
                 })
             );
+
+            // Rename the many to many join table to match my ERD table with correct table & id names
+            builder.Entity<Reservation>()
+            .HasMany(r => r.DiningTables)
+            .WithMany(t => t.Reservations)
+            .UsingEntity("ReservationTable",
+                right => right.HasOne(typeof(DiningTable)).WithMany()
+                    .HasForeignKey("TableId")
+                    .OnDelete(DeleteBehavior.Restrict),
+                left => left.HasOne(typeof(Reservation)).WithMany()
+                    .HasForeignKey("ReservationId")
+                    .OnDelete(DeleteBehavior.Cascade),
+                join => join.HasKey("ReservationId", "TableId"));
         }
     }
 }
