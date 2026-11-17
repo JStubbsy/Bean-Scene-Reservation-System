@@ -97,6 +97,44 @@ namespace BeanScene.Data.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("BeanScene.Models.Area", b =>
+                {
+                    b.Property<int>("AreaId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AreaId"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("AreaId");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("Areas");
+
+                    b.HasData(
+                        new
+                        {
+                            AreaId = 1,
+                            Name = "Main"
+                        },
+                        new
+                        {
+                            AreaId = 2,
+                            Name = "Outside"
+                        },
+                        new
+                        {
+                            AreaId = 3,
+                            Name = "Balcony"
+                        });
+                });
+
             modelBuilder.Entity("BeanScene.Models.Member", b =>
                 {
                     b.Property<int>("MemberNo")
