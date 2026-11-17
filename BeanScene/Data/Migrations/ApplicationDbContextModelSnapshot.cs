@@ -320,7 +320,7 @@ namespace BeanScene.Data.Migrations
                     b.HasIndex("AspNetUserId")
                         .IsUnique();
 
-                    b.ToTable("Member");
+                    b.ToTable("Members");
                 });
 
             modelBuilder.Entity("BeanScene.Models.Reservation", b =>
