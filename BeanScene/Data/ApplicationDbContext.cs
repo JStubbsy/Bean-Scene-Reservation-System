@@ -11,6 +11,7 @@ namespace BeanScene.Data
         public DbSet<SittingType> SittingTypes { get; set; }
         public DbSet<Sitting> Sittings { get; set; }
         public DbSet<Area> Areas { get; set; }
+        public DbSet<DiningTable> DiningTables { get; set; }
 
         // Seed Area Locations
         protected override void OnModelCreating(ModelBuilder builder)
@@ -22,7 +23,33 @@ namespace BeanScene.Data
                 new Area { AreaId = 2, Name = "Outside"},
                 new Area { AreaId = 3, Name = "Balcony"}
             );
+
+            // Seed Main Tables
+            builder.Entity<DiningTable>().HasData(
+                Enumerable.Range(1, 10).Select(i => new DiningTable
+                {
+                    TableId = $"M{i}",
+                    AreaId = 1
+                })
+            );
+
+            // Seed Outside Tables
+            builder.Entity<DiningTable>().HasData(
+                Enumerable.Range(1, 10).Select(i => new DiningTable
+                {
+                    TableId = $"O{i}",
+                    AreaId = 2
+                })
+            );
+
+            // Seed Balcony Tables
+            builder.Entity<DiningTable>().HasData(
+                Enumerable.Range(1, 10).Select(i => new DiningTable
+                {
+                    TableId = $"B{i}",
+                    AreaId = 3
+                })
+            );
         }
-        
     }
 }

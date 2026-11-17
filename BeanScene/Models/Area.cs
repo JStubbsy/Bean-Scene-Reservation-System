@@ -12,9 +12,9 @@ namespace BeanScene.Models
         [Required(ErrorMessage = "Area name is required")]
         [StringLength(50)]
         [Display(Name = "Area")]
-        public string? Name { get; set; }   
+        public string? Name { get; set; }
 
         // Navigation Property
-        //ICollection<DiningTable> Tables { get; set; }
+        public ICollection<DiningTable> DiningTables { get; set; }
     }
 }
