@@ -17,7 +17,7 @@ namespace BeanScene.Models
         public string LastName { get; set; } = string.Empty;
 
         // Links to other entities
-        public Member? Member { get; set; }
+        public Member? Members { get; set; }
         public Staff? Staff { get; set; }
     }
 }
