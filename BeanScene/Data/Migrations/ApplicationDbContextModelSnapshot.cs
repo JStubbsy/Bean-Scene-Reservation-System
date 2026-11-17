@@ -135,6 +135,174 @@ namespace BeanScene.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("BeanScene.Models.DiningTable", b =>
+                {
+                    b.Property<string>("TableId")
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)");
+
+                    b.Property<int>("AreaId")
+                        .HasColumnType("int");
+
+                    b.HasKey("TableId");
+
+                    b.HasIndex("AreaId");
+
+                    b.ToTable("DiningTables");
+
+                    b.HasData(
+                        new
+                        {
+                            TableId = "M1",
+                            AreaId = 1
+                        },
+                        new
+                        {
+                            TableId = "M2",
+                            AreaId = 1
+                        },
+                        new
+                        {
+                            TableId = "M3",
+                            AreaId = 1
+                        },
+                        new
+                        {
+                            TableId = "M4",
+                            AreaId = 1
+                        },
+                        new
+                        {
+                            TableId = "M5",
+                            AreaId = 1
+                        },
+                        new
+                        {
+                            TableId = "M6",
+                            AreaId = 1
+                        },
+                        new
+                        {
+                            TableId = "M7",
+                            AreaId = 1
+                        },
+                        new
+                        {
+                            TableId = "M8",
+                            AreaId = 1
+                        },
+                        new
+                        {
+                            TableId = "M9",
+                            AreaId = 1
+                        },
+                        new
+                        {
+                            TableId = "M10",
+                            AreaId = 1
+                        },
+                        new
+                        {
+                            TableId = "O1",
+                            AreaId = 2
+                        },
+                        new
+                        {
+                            TableId = "O2",
+                            AreaId = 2
+                        },
+                        new
+                        {
+                            TableId = "O3",
+                            AreaId = 2
+                        },
+                        new
+                        {
+                            TableId = "O4",
+                            AreaId = 2
+                        },
+                        new
+                        {
+                            TableId = "O5",
+                            AreaId = 2
+                        },
+                        new
+                        {
+                            TableId = "O6",
+                            AreaId = 2
+                        },
+                        new
+                        {
+                            TableId = "O7",
+                            AreaId = 2
+                        },
+                        new
+                        {
+                            TableId = "O8",
+                            AreaId = 2
+                        },
+                        new
+                        {
+                            TableId = "O9",
+                            AreaId = 2
+                        },
+                        new
+                        {
+                            TableId = "O10",
+                            AreaId = 2
+                        },
+                        new
+                        {
+                            TableId = "B1",
+                            AreaId = 3
+                        },
+                        new
+                        {
+                            TableId = "B2",
+                            AreaId = 3
+                        },
+                        new
+                        {
+                            TableId = "B3",
+                            AreaId = 3
+                        },
+                        new
+                        {
+                            TableId = "B4",
+                            AreaId = 3
+                        },
+                        new
+                        {
+                            TableId = "B5",
+                            AreaId = 3
+                        },
+                        new
+                        {
+                            TableId = "B6",
+                            AreaId = 3
+                        },
+                        new
+                        {
+                            TableId = "B7",
+                            AreaId = 3
+                        },
+                        new
+                        {
+                            TableId = "B8",
+                            AreaId = 3
+                        },
+                        new
+                        {
+                            TableId = "B9",
+                            AreaId = 3
+                        },
+                        new
+                        {
+                            TableId = "B10",
+                            AreaId = 3
+                        });
+                });
+
             modelBuilder.Entity("BeanScene.Models.Member", b =>
                 {
                     b.Property<int>("MemberNo")
@@ -368,6 +536,17 @@ namespace BeanScene.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("BeanScene.Models.DiningTable", b =>
+                {
+                    b.HasOne("BeanScene.Models.Area", "Area")
+                        .WithMany("DiningTables")
+                        .HasForeignKey("AreaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Area");
+                });
+
             modelBuilder.Entity("BeanScene.Models.Member", b =>
                 {
                     b.HasOne("BeanScene.Models.ApplicationUser", "AspNetUser")
@@ -465,6 +644,11 @@ namespace BeanScene.Data.Migrations
                     b.Navigation("Member");
 
                     b.Navigation("Staff");
+                });
+
+            modelBuilder.Entity("BeanScene.Models.Area", b =>
+                {
+                    b.Navigation("DiningTables");
                 });
 
             modelBuilder.Entity("BeanScene.Models.SittingType", b =>
