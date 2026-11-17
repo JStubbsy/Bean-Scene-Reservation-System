@@ -18,5 +18,8 @@ namespace BeanScene.Models
         [ForeignKey(nameof(AspNetUserId))]
         [DeleteBehavior(DeleteBehavior.Restrict)]
         public ApplicationUser? AspNetUser { get; set; }
+
+        // Navigation Property
+        public ICollection<Reservation> Reservations { get; set; }
     }
 }

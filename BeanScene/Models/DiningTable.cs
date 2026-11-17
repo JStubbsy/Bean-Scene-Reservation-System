@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace BeanScene.Models
@@ -15,6 +16,7 @@ namespace BeanScene.Models
         // Navigation Proptery
         public Area Area { get; set; }
 
-        // public ICollection<ReservationTable> ReservationTables { get; set; }
+        [DisplayName("Assigned Reservations")]
+        public ICollection<Reservation> Reservations { get; set; } = [];
     }
 }
