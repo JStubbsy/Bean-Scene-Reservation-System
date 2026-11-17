@@ -9,11 +9,11 @@ namespace BeanScene.Models
         [Key]
         public int SittingId { get; set; }
 
-        [Required]
+        [Range(1, int.MaxValue, ErrorMessage = "Please select a manager.")]
         [ForeignKey(nameof(ScheduledByStaff))]
         public int ScheduledBy { get; set; }
 
-        [Required]
+        [Range(1, int.MaxValue, ErrorMessage = "Please select a sitting type or create a new sitting type.")]
         [ForeignKey(nameof(SittingType))]
         public int SittingTypeId { get; set; }
 

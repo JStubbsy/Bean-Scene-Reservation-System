@@ -15,17 +15,16 @@
 
             <div class="form-group">
                 <label asp-for="ScheduledBy" class="control-label"></label>
-                <select asp-for="ScheduledBy" asp-items="ViewBag.StaffList" class="form-control">
-                    <option value="">-- Select manager --</option>
+                <select asp-for="ScheduledBy" asp-items="ViewBag.StaffList" class="form-select">
+                    <option value="0">-- Select a manager --</option>
                 </select>
                 <span asp-validation-for="ScheduledBy" class="text-danger"></span>
-
             </div>
 
             <div class="form-group">
                 <label asp-for="SittingType" class="control-label"></label>
-                <select asp-for="SittingTypeId" asp-items="ViewBag.SittingTypeList" class="form-control">
-                    <option value="">-- Select sitting type --</option>
+                <select asp-for="SittingTypeId"  asp-items="ViewBag.SittingTypeList" class="form-select">
+                    <option value="0">-- Select a sitting type --</option>
                 </select>
                 <span asp-validation-for="SittingTypeId" class="text-danger"></span>
             </div>
