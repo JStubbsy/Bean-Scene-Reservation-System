@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace BeanScene.Models
 {
-    public class Sitting
+    public class Sitting : IValidatableObject
     {
         [Key]
         public int SittingId { get; set; }
@@ -39,5 +39,22 @@ namespace BeanScene.Models
 
         [DeleteBehavior(DeleteBehavior.Restrict)]
         public Staff? ScheduledByStaff { get; set; }
+
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            if (EndTime <= StartTime)
+            {
+                yield return new ValidationResult(
+                    "End time must be after start time.",
+                    new[] { nameof(EndTime) });
+            }
+
+            if (SittingDate < DateOnly.FromDateTime(DateTime.Today))
+            {
+                yield return new ValidationResult(
+                    "Sitting date cannot be in the past.",
+                    new[] { nameof(SittingDate) });
+            }
+        }
     }
 }
