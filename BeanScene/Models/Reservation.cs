@@ -23,6 +23,10 @@ namespace BeanScene.Models
         [DisplayName("Last name")]
         public string ClientLastName { get; set; }
 
+        [NotMapped]
+        [DisplayName("Full Name")]
+        public string FullName { get => $"{ClientFirstName?.Trim()} {ClientLastName?.Trim()}"; }
+
         [Required, EmailAddress, StringLength(100)]
         [DisplayName("Email")]
         public string ClientEmail { get; set; }
