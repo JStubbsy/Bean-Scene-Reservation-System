@@ -367,21 +367,19 @@ namespace BeanScene.Data.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
-                    b.Property<string>("ReservationStatus")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
-
                     b.Property<int>("SittingId")
                         .HasColumnType("int");
 
-                    b.Property<string>("Source")
-                        .IsRequired()
+                    b.Property<int>("Source")
                         .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
+                        .HasColumnType("int");
 
                     b.Property<TimeOnly>("StartTime")
                         .HasColumnType("time");
+
+                    b.Property<int>("Status")
+                        .HasMaxLength(20)
+                        .HasColumnType("int");
 
                     b.HasKey("ReservationId");
 
@@ -636,7 +634,7 @@ namespace BeanScene.Data.Migrations
             modelBuilder.Entity("BeanScene.Models.Member", b =>
                 {
                     b.HasOne("BeanScene.Models.ApplicationUser", "AspNetUser")
-                        .WithOne("Member")
+                        .WithOne("Members")
                         .HasForeignKey("BeanScene.Models.Member", "AspNetUserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -767,7 +765,7 @@ namespace BeanScene.Data.Migrations
 
             modelBuilder.Entity("BeanScene.Models.ApplicationUser", b =>
                 {
-                    b.Navigation("Member");
+                    b.Navigation("Members");
 
                     b.Navigation("Staff");
                 });
