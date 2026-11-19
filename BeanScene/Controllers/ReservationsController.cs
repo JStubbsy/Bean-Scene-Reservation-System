@@ -3,6 +3,7 @@ using BeanScene.Data;
 using BeanScene.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
 public class ReservationsController : Controller
@@ -15,7 +16,7 @@ public class ReservationsController : Controller
     }
 
     // GET: RESERVATIONS
-    public async Task<IActionResult> Index()    
+    public async Task<IActionResult> Index()
     {
         return View(await _context.Reservations.ToListAsync());
     }
@@ -41,7 +42,8 @@ public class ReservationsController : Controller
     // GET: RESERVATIONS/Create
     public IActionResult Create()
     {
-        return View();
+        PopulateViewData();
+        return View(new Reservation { Status = Reservation.ReservationStatus.Pending });
     }
 
     // POST: RESERVATIONS/Create
@@ -49,14 +51,30 @@ public class ReservationsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("ReservationId,MemberNo,CapturedBy,SittingId,ClientFirstName,ClientLastName,ClientEmail,ClientPhoneNumber,StartTime,Duration,GuestCount,Source,Status,Notes,Sitting,Member,Staff,DiningTables")] Reservation reservation)
+    public async Task<IActionResult> Create([Bind("ReservationId,MemberNo,CapturedBy,SittingId,ClientFirstName,ClientLastName,ClientEmail,ClientPhoneNumber,StartTime,EndTime,Duration,GuestCount,Source,Notes")] Reservation reservation)
     {
+        if (reservation.EndTime <= reservation.StartTime)
+        {
+            ModelState.AddModelError("EndTime", "End time must be after start time.");
+        }
+        else
+        {
+            reservation.Duration = (int)(reservation.EndTime - reservation.StartTime).TotalMinutes;
+            reservation.Status = Reservation.ReservationStatus.Pending;
+
+            ModelState.Clear();
+            TryValidateModel(reservation);   // re-runs the data annotations
+        }
+
+        reservation.Status = Reservation.ReservationStatus.Pending;
+            
         if (ModelState.IsValid)
         {
             _context.Add(reservation);
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
+        PopulateViewData(reservation);
         return View(reservation);
     }
 
@@ -73,6 +91,9 @@ public class ReservationsController : Controller
         {
             return NotFound();
         }
+
+        reservation.EndTime = reservation.StartTime.AddMinutes(reservation.Duration);
+        PopulateViewData(reservation);
         return View(reservation);
     }
 
@@ -81,12 +102,14 @@ public class ReservationsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? reservationid, [Bind("ReservationId,MemberNo,CapturedBy,SittingId,ClientFirstName,ClientLastName,ClientEmail,ClientPhoneNumber,StartTime,Duration,GuestCount,Source,Status,Notes,Sitting,Member,Staff,DiningTables")] Reservation reservation)
+    public async Task<IActionResult> Edit(int? reservationid, [Bind("ReservationId,MemberNo,CapturedBy,SittingId,ClientFirstName,ClientLastName,ClientEmail,ClientPhoneNumber,StartTime,EndTime,Duration,GuestCount,Source,Status,Notes")] Reservation reservation)
     {
-        if (reservationid != reservation.ReservationId)
-        {
-            return NotFound();
-        }
+        if (reservationid != reservation.ReservationId) return NotFound();
+
+        if (reservation.EndTime <= reservation.StartTime)
+            ModelState.AddModelError("EndTime", "End time must be after start time.");
+        else
+            reservation.Duration = (int)(reservation.EndTime - reservation.StartTime).TotalMinutes;
 
         if (ModelState.IsValid)
         {
@@ -97,17 +120,12 @@ public class ReservationsController : Controller
             }
             catch (DbUpdateConcurrencyException)
             {
-                if (!ReservationExists(reservation.ReservationId))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
+                if (!ReservationExists(reservation.ReservationId)) return NotFound();
+                else throw;
             }
             return RedirectToAction(nameof(Index));
         }
+        PopulateViewData(reservation);
         return View(reservation);
     }
 
@@ -148,4 +166,43 @@ public class ReservationsController : Controller
     {
         return _context.Reservations.Any(e => e.ReservationId == reservationid);
     }
+
+private void PopulateViewData(TimeOnly? startTime, TimeOnly? endTime, int? sittingId)
+{
+    var sittings = _context.Sittings
+        .Include(s => s.SittingType)
+        .Where(s => !s.IsClosed || s.SittingId == sittingId) // hide closed sittings
+        .OrderBy(s => s.SittingDate)
+        .ThenBy(s => s.StartTime)
+        .AsEnumerable()
+        .Select(s => new
+        {
+            s.SittingId,
+            Display = $"{s.SittingType.Name} - {s.SittingDate:dd/MM/yyyy} {s.StartTime:h:mm tt}-{s.EndTime:h:mm tt}"
+        });
+
+    ViewData["StartTimeList"] = new SelectList(BuildTimeList(), "Value", "Text", startTime?.ToString("HH:mm"));
+    ViewData["EndTimeList"] = new SelectList(BuildTimeList(), "Value", "Text", endTime?.ToString("HH:mm"));
+    ViewData["SittingList"] = new SelectList(sittings, "SittingId", "Display", sittingId);
+}
+
+    private void PopulateViewData(Reservation reservation)
+    {
+        PopulateViewData(reservation.StartTime, reservation.EndTime, reservation.SittingId);
+    }
+
+    private void PopulateViewData()
+    {
+        PopulateViewData(null, null, null);
+    }
+
+    // 30 minute slots
+    private static List<SelectListItem> BuildTimeList()
+    {
+        var list = new List<SelectListItem>();
+        for (var t = new TimeOnly(7, 0); t <= new TimeOnly(23, 0); t = t.AddMinutes(30))
+            list.Add(new SelectListItem { Value = t.ToString("HH:mm"), Text = t.ToString("h:mm tt") });
+        return list;
+    }
+
 }
