@@ -44,11 +44,28 @@ namespace BeanScene.Models
         public int GuestCount { get; set; }
 
         [Required, StringLength(20)]
-        public string Source { get; set; }
+        public ReservationSource Source { get; set; }
+
+        public enum ReservationSource
+        {
+            Web,
+            InPerson,
+            Email,
+            Phone,
+        }
 
         [Required, StringLength(20)]
         [DisplayName("Status")]
-        public string ReservationStatus { get; set; } = "Pending";
+        public ReservationStatus Status { get; set; }
+
+        public enum ReservationStatus
+        {
+            Pending = 0,
+            Confirmed = 1,
+            Seated = 2,
+            Completed = 3,
+            Cancelled = 4,
+        }
 
         [StringLength(500)]
         public string? Notes { get; set; }
