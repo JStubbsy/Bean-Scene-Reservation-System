@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -7,6 +8,7 @@ namespace BeanScene.Models
     public class Sitting : IValidatableObject
     {
         [Key]
+        [DisplayName("Sitting")]
         public int SittingId { get; set; }
 
         [Range(1, int.MaxValue, ErrorMessage = "Please select a manager.")]

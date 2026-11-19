@@ -23,6 +23,10 @@ namespace BeanScene.Models
         [DisplayName("Last name")]
         public string ClientLastName { get; set; }
 
+        [NotMapped]
+        [DisplayName("Full Name")]
+        public string FullName { get => $"{ClientFirstName?.Trim()} {ClientLastName?.Trim()}"; }
+
         [Required, EmailAddress, StringLength(100)]
         [DisplayName("Email")]
         public string ClientEmail { get; set; }
@@ -36,6 +40,11 @@ namespace BeanScene.Models
         [DisplayName("Start time")]
         public TimeOnly StartTime { get; set; }
 
+        [NotMapped]
+        [DataType(DataType.Time)]
+        [DisplayName("End time")]
+        public TimeOnly EndTime { get; set; }
+
         [Range(30, 300, ErrorMessage = "Duration must be 30 to 300 minutes (5 hours).")]
         public int Duration { get; set; } = 90;
 
@@ -43,7 +52,6 @@ namespace BeanScene.Models
         [DisplayName("Guests")]
         public int GuestCount { get; set; }
 
-        [Required, StringLength(20)]
         public ReservationSource Source { get; set; }
 
         public enum ReservationSource
@@ -54,7 +62,6 @@ namespace BeanScene.Models
             Phone,
         }
 
-        [Required, StringLength(20)]
         [DisplayName("Status")]
         public ReservationStatus Status { get; set; }
 
