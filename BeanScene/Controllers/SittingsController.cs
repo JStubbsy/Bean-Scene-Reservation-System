@@ -190,15 +190,20 @@ public class SittingsController : Controller
     // POST: SITTINGS/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int? sittingid)
+    public async Task<IActionResult> DeleteConfirmed(int sittingid)
     {
         var sitting = await _context.Sittings.FindAsync(sittingid);
-        if (sitting != null)
+        if (sitting == null) return RedirectToAction(nameof(Index));
+
+        try
         {
             _context.Sittings.Remove(sitting);
+            await _context.SaveChangesAsync();
         }
-
-        await _context.SaveChangesAsync();
+        catch (DbUpdateConcurrencyException)
+        {
+            TempData["Error"] = "This sitting was already changed or deleted.";
+        }
         return RedirectToAction(nameof(Index));
     }
 
