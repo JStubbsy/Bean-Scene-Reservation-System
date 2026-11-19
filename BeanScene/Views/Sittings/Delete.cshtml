@@ -66,7 +66,7 @@
         </dd>
     </dl>
     <form asp-action="Delete">
-        <span asp-validation-for="SittingId" class="text-danger d-block mb-2"></span>
+        <input type="hidden" name="sittingId" value="@Model.SittingId"/>
         <input type="submit" value="Delete" class="btn btn-danger" />
         <a asp-action="Index" class="btn btn-secondary">Cancel</a>
     </form>
