@@ -81,6 +81,20 @@ public class ReservationsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("ReservationId,MemberNo,CapturedBy,SittingId,ClientFirstName,ClientLastName,ClientEmail,ClientPhoneNumber,StartTime,EndTime,Duration,GuestCount,Source,Notes")] Reservation reservation)
     {
+        var isStaff = User.IsInRole("Staff") || User.IsInRole("Manager");
+        var isMember = !isStaff && User.IsInRole("Member");
+
+        // Members book for themselves: link the reservation to their own member record
+        if (isMember)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            reservation.MemberNo = await _context.Members
+                .Where(m => m.AspNetUserId == userId)
+                .Select(m => (int?)m.MemberNo)
+                .FirstOrDefaultAsync();
+            reservation.CapturedBy = null;
+        }
+
         if (reservation.EndTime <= reservation.StartTime)
         {
             ModelState.AddModelError("EndTime", "End time must be after start time.");
@@ -95,12 +109,15 @@ public class ReservationsController : Controller
         }
 
         reservation.Status = Reservation.ReservationStatus.Pending;
-            
+
         if (ModelState.IsValid)
         {
             _context.Add(reservation);
             await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
+
+            if (isStaff) return RedirectToAction(nameof(Index));
+            if (isMember) return RedirectToAction(nameof(MemberIndex));
+            return RedirectToAction("Index", "Home");
         }
         PopulateViewData(reservation);
         return View(reservation);
