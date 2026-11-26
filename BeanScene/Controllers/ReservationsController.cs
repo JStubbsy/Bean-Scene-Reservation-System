@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 public class ReservationsController : Controller
 {
@@ -19,6 +20,21 @@ public class ReservationsController : Controller
     public async Task<IActionResult> Index()
     {
         return View(await _context.Reservations.ToListAsync());
+    }
+
+    // GET: RESERVATIONS/MemberIndex
+
+    [Authorize(Roles = "Member")]
+    public async Task<IActionResult> MemberIndex()
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier); // needs using System.Security.Claims;
+        var reservations = await _context.Reservations
+            .Include(r => r.Sitting).ThenInclude(s => s.SittingType)
+            .Where(r => r.Member != null && r.Member.AspNetUserId == userId)
+            .OrderByDescending(r => r.Sitting.SittingDate)
+            .ThenByDescending(r => r.StartTime)
+            .ToListAsync();
+        return View(reservations);
     }
 
     // GET: RESERVATIONS/Details/5

@@ -1,14 +1,18 @@
 @model IEnumerable<BeanScene.Models.Reservation>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Manage Reservations";
 }
 
-<h1>Index</h1>
+<h1>@ViewData["Title"]</h1>
 
 <p>
-    <a asp-action="Create">Create New</a>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>
+        Create New
+    </a>
 </p>
+
 <table class="table">
     <thead>
         <tr>
@@ -19,13 +23,10 @@
                 @Html.DisplayNameFor(model => model.CapturedBy)
             </th>
             <th>
-                @Html.DisplayNameFor(model => model.SittingId)
+                @Html.DisplayNameFor(model => model.Sitting)
             </th>
             <th>
-                @Html.DisplayNameFor(model => model.ClientFirstName)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.ClientLastName)
+                @Html.DisplayNameFor(model => model.FullName)
             </th>
             <th>
                 @Html.DisplayNameFor(model => model.ClientEmail)
@@ -51,18 +52,6 @@
             <th>
                 @Html.DisplayNameFor(model => model.Notes)
             </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Sitting)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Member)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Staff)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.DiningTables)
-            </th>
             <th></th>
         </tr>
     </thead>
@@ -79,10 +68,7 @@
                 @Html.DisplayFor(model => item.SittingId)
             </td>
             <td>
-                @Html.DisplayFor(model => item.ClientFirstName)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.ClientLastName)
+                @Html.DisplayFor(model => item.FullName)
             </td>
             <td>
                 @Html.DisplayFor(model => item.ClientEmail)
@@ -108,22 +94,17 @@
             <td>
                 @Html.DisplayFor(model => item.Notes)
             </td>
-            <td>
-                @Html.DisplayFor(model => item.Sitting)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Member)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Staff)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.DiningTables)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.ReservationId">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.ReservationId">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.ReservationId">Delete</a>
+
+            <td class="nowrap">
+                <a asp-action="Edit" asp-route-ReservationId="@item.ReservationId" class="btn btn-sm btn-outline-primary" aria-label="Edit" title="Edit">
+                    <i class="bi bi-pencil-fill"></i>
+                </a>
+                <a asp-action="Details" asp-route-ReservationId="@item.ReservationId" class="btn btn-sm btn-outline-secondary" aria-label="Details" title="Details">
+                    <i class="bi bi-book-half"></i>
+                </a>
+                <a asp-action="Delete" asp-route-ReservationId="@item.ReservationId" class="btn btn-sm btn-outline-danger" aria-label="Delete" title="Delete">
+                    <i class="bi bi-trash-fill"></i>
+                </a>
             </td>
         </tr>
 }
