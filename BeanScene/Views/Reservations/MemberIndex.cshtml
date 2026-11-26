@@ -76,10 +76,13 @@
             </td>
 
             <td class="d-flex gap-1">
-                <a asp-action="Edit" asp-route-id="@item.SittingId" asp-route-status="Cancelled"
-                    class="btn btn-sm btn-primary" title="Cancel">
+            <form asp-action="UpdateStatus" asp-route-reservationid="@item.ReservationId" method="post" class="d-inline">
+                <input type="hidden" name="status" value="Cancelled" />
+                <input type="hidden" name="returnUrl" value="@Url.Action("MemberIndex")" />
+                <button type="submit" class="btn btn-sm btn-primary" title="Cancel">
                     <i class="bi bi-ban" aria-label="Cancel"></i>
-                </a>
+                </button>
+            </form>
             </td>
         </tr>
 }
