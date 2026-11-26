@@ -1,0 +1,15 @@
+﻿﻿@* Custom nav for managers *@
+
+<li class="nav-item dropdown">
+    <a class="nav-link text-dark dropdown-toggle" href="#" id="navbarDropdownSittings" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-fork-knife"></i>
+        Sittings
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="navbarDropdownSittings">
+        <li><a class="dropdown-item" asp-area="" asp-controller="SittingTypes" asp-action="Index">Manage stitting types</a></li>
+        <li><a class="dropdown-item" asp-area="" asp-controller="SittingTypes" asp-action="Create">Add sitting type</a></li>
+        <li><hr class="dropdown-divider" /></li>
+        <li><a class="dropdown-item" asp-area="" asp-controller="Sittings" asp-action="Index">Manage sittings</a></li>
+        <li><a class="dropdown-item" asp-area="" asp-controller="Sittings" asp-action="Create">Add sittings</a></li>
+    </ul>
+</li>

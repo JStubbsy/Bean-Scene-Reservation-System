@@ -10,20 +10,27 @@
 
 <div class="row">
     <div class="col-md-4">
-        <form asp-action="Create" class="d-flex flex-column gap-2">
+        <form asp-action="Create" class="d-flex flex-column gap-3">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
+            @if (User.IsInRole("Staff") || User.IsInRole("Manager"))
+            {
             <div class="form-group">
                 <label asp-for="MemberNo" class="control-label"></label>
-                <input asp-for="MemberNo" class="form-control" />
+                <select asp-for="MemberNo" asp-items="ViewBag.MemberList" class="form-select">
+                    <option value="">-- Select Member --</option>
+                </select>
                 <span asp-validation-for="MemberNo" class="text-danger"></span>
             </div>
 
             <div class="form-group">
-                <label asp-for="CapturedBy" class="control-label"></label>
-                <input asp-for="CapturedBy" class="form-control" />
+                <label asp-for="CapturedBy" class="control-label">Captured by</label>
+                <select asp-for="CapturedBy" asp-items="ViewBag.StaffList" class="form-select">
+                        <option value="">-- Reservation Captured By --</option>
+                </select>
                 <span asp-validation-for="CapturedBy" class="text-danger"></span>
             </div>
+            }
 
             <div class="form-group">
                 <label asp-for="ClientFirstName" class="control-label"></label>
@@ -91,9 +98,22 @@
                 <span asp-validation-for="Notes" class="text-danger"></span>
             </div>
 
+           
             <div class="form-group">
                 <input type="submit" value="Create" class="btn btn-primary" />
-                <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                @{
+                    var backAction = User.IsInRole("Staff") || User.IsInRole("Manager") ? "Index"
+                                   : User.IsInRole("Member") ? "MemberIndex"
+                                   : null;
+                }
+                @if (backAction != null)
+                {
+                    <a asp-action="@backAction" class="btn btn-secondary m-2">Cancel</a>
+                }
+                else
+                {
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-secondary m-2">Cancel</a>
+                }
             </div>
         </form>
     </div>
