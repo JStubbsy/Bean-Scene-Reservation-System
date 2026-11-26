@@ -183,69 +183,33 @@ public class ReservationsController : Controller
         return _context.Reservations.Any(e => e.ReservationId == reservationid);
     }
 
-    private void PopulateViewData(TimeOnly? startTime, TimeOnly? endTime, int? sittingId, int? memberNo, int? capturedBy)
-    {
-        var sittings = _context.Sittings
-            .Include(s => s.SittingType)
-            .Where(s => !s.IsClosed || s.SittingId == sittingId) // hide closed sittings
-            .OrderBy(s => s.SittingDate)
-            .ThenBy(s => s.StartTime)
-            .AsEnumerable()
-            .Select(s => new
-            {
-                s.SittingId,
-                Display = $"{s.SittingType.Name} - {s.SittingDate:dd/MM/yyyy} {s.StartTime:h:mm tt}-{s.EndTime:h:mm tt}"
-            });
+private void PopulateViewData(TimeOnly? startTime, TimeOnly? endTime, int? sittingId)
+{
+    var sittings = _context.Sittings
+        .Include(s => s.SittingType)
+        .Where(s => !s.IsClosed || s.SittingId == sittingId) // hide closed sittings
+        .OrderBy(s => s.SittingDate)
+        .ThenBy(s => s.StartTime)
+        .AsEnumerable()
+        .Select(s => new
+        {
+            s.SittingId,
+            Display = $"{s.SittingType.Name} - {s.SittingDate:dd/MM/yyyy} {s.StartTime:h:mm tt}-{s.EndTime:h:mm tt}"
+        });
 
-        // Get list of members
-        var members = _context.Members
-            .AsNoTracking()  // read-only, skip change tracking
-            .OrderBy(m => m.AspNetUser!.LastName)
-            .ThenBy(m => m.AspNetUser!.FirstName)
-            .Select(m => new
-            {
-                m.MemberNo,
-                Display = m.AspNetUser!.FirstName + " " + m.AspNetUser.LastName + " (" + m.AspNetUser.Email + ")"
-            })
-            .ToList();
-
-        // Get list of staff + manager
-        var staff = _context.Staff
-            .AsNoTracking()
-            .OrderBy(s => s.AspNetUser!.LastName)
-            .ThenBy(s => s.AspNetUser!.FirstName)
-            .Select(s => new
-            {
-                s.StaffId,
-                IsManager = _context.UserRoles.Any(ur => ur.UserId == s.AspNetUserId
-                    && _context.Roles.Any(r => r.Id == ur.RoleId && r.NormalizedName == "MANAGER")),
-                Name = s.AspNetUser!.FirstName + " " + s.AspNetUser.LastName
-            })
-            .AsEnumerable()
-            .Select(s => new
-            {
-                s.StaffId,
-                Display = s.IsManager ? $"{s.Name} (Manager)" : s.Name
-            })
-            .ToList();
-
-        
-        ViewData["StartTimeList"] = new SelectList(BuildTimeList(), "Value", "Text", startTime?.ToString("HH:mm"));
-        ViewData["EndTimeList"] = new SelectList(BuildTimeList(), "Value", "Text", endTime?.ToString("HH:mm"));
-        ViewData["SittingList"] = new SelectList(sittings, "SittingId", "Display", sittingId);
-
-        ViewData["MemberList"] = new SelectList(members, "MemberNo", "Display", memberNo);
-        ViewData["StaffList"] = new SelectList(staff, "StaffId", "Display", capturedBy);
-    }
+    ViewData["StartTimeList"] = new SelectList(BuildTimeList(), "Value", "Text", startTime?.ToString("HH:mm"));
+    ViewData["EndTimeList"] = new SelectList(BuildTimeList(), "Value", "Text", endTime?.ToString("HH:mm"));
+    ViewData["SittingList"] = new SelectList(sittings, "SittingId", "Display", sittingId);
+}
 
     private void PopulateViewData(Reservation reservation)
     {
-        PopulateViewData(reservation.StartTime, reservation.EndTime, reservation.SittingId, reservation.MemberNo, reservation.CapturedBy);
+        PopulateViewData(reservation.StartTime, reservation.EndTime, reservation.SittingId);
     }
 
     private void PopulateViewData()
     {
-        PopulateViewData(null, null, null,null, null);
+        PopulateViewData(null, null, null);
     }
 
     // 30 minute slots

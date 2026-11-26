@@ -155,14 +155,6 @@ namespace BeanScene.Data
                 context.Staff.Add(new Staff { AspNetUserId = user.Id }); // Links Staff row to user ID
                 await context.SaveChangesAsync(); // Saves to database, generating the StaffId
             }
-
-            // Member users get a Member row (and MemberNo)
-            if (seedUser.Roles.Contains("Member") &&
-                !await context.Members.AnyAsync(m => m.AspNetUserId == user.Id))
-            {
-                context.Members.Add(new Member { AspNetUserId = user.Id });
-                await context.SaveChangesAsync();
-            }
         }
 
         /// <summary>

@@ -12,22 +12,20 @@
     <div class="col-md-4">
         <form asp-action="Create" class="d-flex flex-column gap-3">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-
-            @if (User.IsInRole("Staff") || User.IsInRole("Manager"))
+            @if(User.IsInRole("Member"))
             {
             <div class="form-group">
                 <label asp-for="MemberNo" class="control-label"></label>
-                <select asp-for="MemberNo" asp-items="ViewBag.MemberList" class="form-select">
-                    <option value="">-- Select Member --</option>
-                </select>
+                <input asp-for="MemberNo" class="form-control" />
                 <span asp-validation-for="MemberNo" class="text-danger"></span>
             </div>
+            }
 
+            @if (User.IsInRole("Staff, Manager"))
+            {
             <div class="form-group">
-                <label asp-for="CapturedBy" class="control-label">Captured by</label>
-                <select asp-for="CapturedBy" asp-items="ViewBag.StaffList" class="form-select">
-                        <option value="">-- Reservation Captured By --</option>
-                </select>
+                <label asp-for="CapturedBy" class="control-label"></label>
+                <input asp-for="CapturedBy" class="form-control" />
                 <span asp-validation-for="CapturedBy" class="text-danger"></span>
             </div>
             }
