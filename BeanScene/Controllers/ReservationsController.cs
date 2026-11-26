@@ -1,4 +1,3 @@
-
 using BeanScene.Data;
 using BeanScene.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -19,7 +18,12 @@ public class ReservationsController : Controller
     // GET: RESERVATIONS
     public async Task<IActionResult> Index()
     {
-        return View(await _context.Reservations.ToListAsync());
+        var reservations = await _context.Reservations
+        .Include(r => r.Sitting)
+        .ThenInclude(s => s.SittingType)
+        .ToListAsync();
+
+        return View(reservations);
     }
 
     // GET: RESERVATIONS/MemberIndex
@@ -172,6 +176,27 @@ public class ReservationsController : Controller
         }
         PopulateViewData(reservation);
         return View(reservation);
+    }
+
+    // POST: RESERVATIONS/UpdateStatus
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> UpdateStatus(int reservationid, string status, string? returnUrl)
+    {
+        var reservation = await _context.Reservations.FindAsync(reservationid);
+        if (reservation == null)
+            return NotFound("Reservation not found.");
+
+        if (!Enum.TryParse(status, out Reservation.ReservationStatus statusEnum))
+            return BadRequest("Invalid status.");
+
+        reservation.Status = statusEnum;
+        await _context.SaveChangesAsync();
+
+        if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+            return LocalRedirect(returnUrl);
+
+        return RedirectToAction(nameof(Details), new { reservationid });
     }
 
     // GET: RESERVATIONS/Delete/5
