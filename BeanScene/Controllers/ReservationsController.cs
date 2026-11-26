@@ -56,10 +56,22 @@ public class ReservationsController : Controller
     }
 
     // GET: RESERVATIONS/Create
-    public IActionResult Create()
+    public async Task<IActionResult> Create()
     {
-        PopulateViewData();
-        return View(new Reservation { Status = Reservation.ReservationStatus.Pending });
+
+        var reservation = new Reservation { Status = Reservation.ReservationStatus.Pending };
+
+        if (User.IsInRole("Staff") || User.IsInRole("Manager"))
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            reservation.CapturedBy = await _context.Staff
+                .Where(s => s.AspNetUserId == userId)
+                .Select(s => (int?)s.StaffId)
+                .FirstOrDefaultAsync();
+        }
+
+        PopulateViewData(reservation);
+        return View(reservation);
     }
 
     // POST: RESERVATIONS/Create
