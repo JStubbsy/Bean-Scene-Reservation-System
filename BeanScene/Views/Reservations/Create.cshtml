@@ -12,6 +12,8 @@
         <form asp-action="Create">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
+            <input type="hidden" asp-for="SittingId" />
+
             @if (User.IsInRole("Staff") || User.IsInRole("Manager"))
             {
                 <fieldset class="mb-4">

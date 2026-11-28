@@ -114,6 +114,8 @@ public class ReservationsController : Controller
 
         reservation.Status = Reservation.ReservationStatus.Pending;
 
+        await ValidateSittingIsOpenAsync(reservation);
+
         if (ModelState.IsValid)
         {
             _context.Add(reservation);
@@ -162,11 +164,19 @@ public class ReservationsController : Controller
         {
             ModelState.AddModelError("EndTime", "A reservation's end time must be after its start time.");
         }
-            
+
         else
         {
             reservation.Duration = (int)(reservation.EndTime - reservation.StartTime).TotalMinutes;
         }
+
+        var originalSittingId = await _context.Reservations
+          .AsNoTracking()
+          .Where(r => r.ReservationId == reservation.ReservationId)
+          .Select(r => (int?)r.SittingId)
+          .FirstOrDefaultAsync();
+
+        await ValidateSittingIsOpenAsync(reservation, originalSittingId);
 
         if (ModelState.IsValid)
         {
@@ -249,6 +259,26 @@ public class ReservationsController : Controller
     private bool ReservationExists(int? reservationid)
     {
         return _context.Reservations.Any(e => e.ReservationId == reservationid);
+    }
+
+    // TODO: Add sitting open/closed reservation validation
+    private async Task ValidateSittingIsOpenAsync(Reservation reservation, int? originalSittingId = null)
+    {
+        if (originalSittingId != null && reservation.SittingId == originalSittingId)
+            return;
+
+        var sitting = await _context.Sittings
+            .AsNoTracking()
+            .FirstOrDefaultAsync(s => s.SittingId == reservation.SittingId);
+
+        if (sitting == null)
+        { 
+            ModelState.AddModelError("SittingId", "Please select a valid sitting."); 
+        }
+        else if (sitting.IsClosed)
+        { 
+            ModelState.AddModelError("SittingId", "This sitting is closed for reservations. Please choose another."); 
+        }
     }
 
     private void PopulateViewData(TimeOnly? startTime, TimeOnly? endTime, int? sittingId, int? memberNo, int? capturedBy)
