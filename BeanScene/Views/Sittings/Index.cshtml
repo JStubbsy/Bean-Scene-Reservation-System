@@ -85,8 +85,8 @@
             <td>
                 @Html.DisplayFor(model => item.Capacity)
             </td>
-            <td>
-                @Html.DisplayFor(model => item.IsClosed)
+            <td class="status-td status-@(item.IsClosed ? "unavailable" : "available")">
+                @(item.IsClosed ? "No" : "Yes")
             </td>
 
             <td class="nowrap">
