@@ -32,6 +32,7 @@ namespace BeanScene.Models
         public string ClientEmail { get; set; }
 
         [Required, Phone, StringLength(20)]
+        [RegularExpression(@"^(?:\+?61|0)[2-478](?:[ -]?\d){8}$", ErrorMessage = "Please enter a valid Australian Phone Number, e.g. 04 or +61")]
         [DisplayName("Phone Number")]
         public string ClientPhoneNumber { get; set; }
 
