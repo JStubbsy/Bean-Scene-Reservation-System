@@ -99,46 +99,78 @@
                 </div>
             </fieldset>
 
+            @{
+                var availableTables = ViewBag.UnassignedTablesList as IEnumerable<SelectListItem> ?? Enumerable.Empty<SelectListItem>();
+                var assignedTables = ViewBag.AssignedTablesList as IEnumerable<SelectListItem> ?? Enumerable.Empty<SelectListItem>();
+
+                // Draws one box of table chips, grouped by area
+                void RenderTableList(IEnumerable<SelectListItem> tables, string formId, string idPrefix, string emptyText)
+                {
+                    foreach (var group in tables.GroupBy(t => t.Group?.Name ?? "Other"))
+                    {
+                        <div class="table-group" data-area="@group.Key">
+                            <div class="table-group-name">@group.Key</div>
+                            <ul class="table-chips">
+                                @foreach (var table in group)
+                                {
+                                    <li class="table-chip" draggable="true" data-table-id="@table.Value">
+                                        <input type="checkbox" class="btn-check" id="@idPrefix-@table.Value"
+                                               name="tableIds" value="@table.Value" form="@formId" autocomplete="off" />
+                                        <label class="btn btn-sm" for="@idPrefix-@table.Value">@table.Text</label>
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                    }
+                    <p class="table-drop-empty">@emptyText</p>
+                }
+            }
+
             <fieldset class="mb-4">
                 <legend class="fs-5">Tables</legend>
-                <div class="row g-2 align-items-center">
+                <p class="form-text mt-0">
+                    <p class="form-text mt-0">Drag a table into the other box, or tick tables and use the buttons.</p></p>
 
+                <div class="row g-2">
                     <div class="col-12 col-sm">
-                        <label for="assignTableId" class="form-label small mb-1">Available</label>
-                        <select id="assignTableId" name="tableIds" form="assignTableForm" multiple size="6"
-                                class="form-select form-select-sm" asp-items="ViewBag.UnassignedTablesList"></select>
+                        <div id="availableTablesLabel" class="form-label small mb-1">Available</div>
+                        <div class="table-drop" role="group" aria-labelledby="availableTablesLabel">
+                            @{
+                                RenderTableList(availableTables, "assignTableForm", "available", "No tables available for this time.");
+                            }
+                        </div>
                     </div>
 
-                    <div class="col-12 col-sm-auto d-flex flex-row flex-sm-column justify-content-center gap-2 pt-sm-4">
-                        <button type="submit" form="assignTableForm" class="btn btn-sm btn-primary"
-                                title="Assign selected tables">
+                    <div class="col-12 col-sm-auto d-flex flex-row flex-sm-column justify-content-center gap-2">
+                        <button type="submit" form="assignTableForm" class="btn btn-sm btn-primary" title="Assign ticked tables">
                             Assign &rarr;
                         </button>
-                        <button type="submit" form="unassignTableForm" class="btn btn-sm btn-outline-danger"
-                                title="Unassign selected tables">
+                        <button type="submit" form="unassignTableForm" class="btn btn-sm btn-outline-danger" title="Unassign ticked tables">
                             &larr; Unassign
                         </button>
                     </div>
 
                     <div class="col-12 col-sm">
-                        <label for="unassignTableId" class="form-label small mb-1">Assigned</label>
-                        <select id="unassignTableId" name="tableIds" form="unassignTableForm" multiple size="6"
-                        class="form-select form-select-sm" asp-items="ViewBag.AssignedTablesList"></select>
+                        <div id="assignedTablesLabel" class="form-label small mb-1">Assigned</div>
+                        <div class="table-drop" role="group" aria-labelledby="assignedTablesLabel">
+                            @{
+                                RenderTableList(assignedTables, "unassignTableForm", "assigned", "No tables assigned yet.");
+                            }
+                        </div>
                     </div>
                 </div>
-
             </fieldset>
 
             <div class="d-flex gap-2">
                 <button type="submit" class="btn btn-primary">Save changes</button>
                 <a asp-action="Index" class="btn btn-secondary">Cancel</a>
-            </div>
+            </div>  
         </form>
 
-        <form id="assignTableForm" asp-action="AssignTable" class="d-none">
+        <form id="assignTableForm" asp-action="AssignTable" method="post" class="d-none">
             <input type="hidden" name="reservationId" value="@Model.ReservationId" />
         </form>
-        <form id="unassignTableForm" asp-action="UnassignTable" class="d-none">
+        <form id="unassignTableForm" asp-action="UnassignTable" method="post" class="d-none">
             <input type="hidden" name="reservationId" value="@Model.ReservationId" />
         </form>
     </div>
@@ -148,4 +180,50 @@
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
+
+    <script>
+    (() => {
+        let dragged = null; // the chip being dragged
+
+        document.addEventListener('dragstart', e => {
+            const chip = e.target.closest?.('.table-chip');
+            if (!chip) return;
+            dragged = chip;
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', chip.dataset.tableId);
+            chip.classList.add('is-dragging');
+        });
+
+        document.addEventListener('dragend', () => {
+            dragged?.classList.remove('is-dragging');
+            dragged = null;
+            document.querySelectorAll('.table-drop.is-drop-target')
+                .forEach(b => b.classList.remove('is-drop-target'));
+        });
+
+        document.querySelectorAll('.table-drop').forEach(box => {
+            const isValidTarget = () => dragged && !box.contains(dragged);
+
+            box.addEventListener('dragover', e => {
+                if (!isValidTarget()) return;
+                e.preventDefault();                 // allows dropping here
+                e.dataTransfer.dropEffect = 'move';
+                box.classList.add('is-drop-target');
+            });
+
+            box.addEventListener('dragleave', e => {
+                if (!box.contains(e.relatedTarget)) box.classList.remove('is-drop-target');
+            });
+
+            box.addEventListener('drop', e => {
+                if (!isValidTarget()) return;
+                e.preventDefault();
+                const checkbox = dragged.querySelector('input[type=checkbox]');
+                checkbox.checked = true;            // other ticked tables in the same box go too
+                (box.querySelector('.table-chips') ?? box).append(dragged); // instant feedback
+                checkbox.form.requestSubmit();      // posts to AssignTable / UnassignTable
+            });
+        });
+    })();
+</script>
 }
