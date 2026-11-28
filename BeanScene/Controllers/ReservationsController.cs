@@ -196,6 +196,47 @@ public class ReservationsController : Controller
         return View(reservation);
     }
 
+    // POST: RESERVATIONS/AssignTable
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AssignTable(int reservationId, string[] tableIds)
+    {
+        var reservation = await _context.Reservations
+            .Include(r => r.DiningTables)
+            .FirstOrDefaultAsync(r => r.ReservationId == reservationId);
+        if (reservation == null) return NotFound();
+
+        var tables = await _context.DiningTables
+            .Where(t => tableIds.Contains(t.TableId))
+            .ToListAsync();
+
+        foreach (var table in tables)
+        {
+            if (!reservation.DiningTables.Any(t => t.TableId == table.TableId))
+                reservation.DiningTables.Add(table);
+        }
+
+        await _context.SaveChangesAsync(); // Save changes
+        return RedirectToAction(nameof(Edit), new { reservationid = reservationId }); // Refresh edit page
+    }
+
+    // POST: RESERVATIONS/UnassignTable
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> UnassignTable(int reservationId, string[] tableIds)
+    {
+        var reservation = await _context.Reservations
+            .Include(r => r.DiningTables)
+            .FirstOrDefaultAsync(r => r.ReservationId == reservationId);
+        if (reservation == null) return NotFound();
+
+        foreach (var table in reservation.DiningTables.Where(t => tableIds.Contains(t.TableId)).ToList())
+            reservation.DiningTables.Remove(table);
+
+        await _context.SaveChangesAsync(); // Save changes
+        return RedirectToAction(nameof(Edit), new { reservationid = reservationId }); // Refresh edit page
+    }
+
     // POST: RESERVATIONS/UpdateStatus
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -277,7 +318,7 @@ public class ReservationsController : Controller
         }
         else if (sitting.IsClosed)
         { 
-            ModelState.AddModelError("SittingId", "This sitting is closed for reservations. Please choose another."); 
+            ModelState.AddModelError("SittingId", "This sitting is closed for reservations. Please choose another.");
         }
     }
 
@@ -327,7 +368,7 @@ public class ReservationsController : Controller
             })
             .ToList();
 
-        
+
         ViewData["StartTimeList"] = new SelectList(BuildTimeList(), "Value", "Text", startTime?.ToString("HH:mm"));
         ViewData["EndTimeList"] = new SelectList(BuildTimeList(), "Value", "Text", endTime?.ToString("HH:mm"));
         ViewData["SittingList"] = new SelectList(sittings, "SittingId", "Display", sittingId);
@@ -336,9 +377,52 @@ public class ReservationsController : Controller
         ViewData["StaffList"] = new SelectList(staff, "StaffId", "Display", capturedBy);
     }
 
+    // Fills the "Available" and "Assigned" table lists on the Edit page
+    private void PopulateTableLists(Reservation reservation)
+    {
+        // Every table with its area name, sorted
+        var allTables = _context.DiningTables
+            .AsNoTracking()
+            .OrderBy(t => t.AreaId)
+            .ThenBy(t => t.TableId.Length)
+            .ThenBy(t => t.TableId)
+            .Select(t => new { t.TableId, AreaName = t.Area.Name })
+            .ToList();
+
+        // Tables already assigned to this reservation
+        var assignedIds = _context.Reservations
+            .Where(r => r.ReservationId == reservation.ReservationId)
+            .SelectMany(r => r.DiningTables.Select(t => t.TableId))
+            .ToHashSet();
+
+        // Tables taken by other active reservations in the same sitting whose times overlap
+        var startTime = reservation.StartTime;
+        var endTime = startTime.AddMinutes(reservation.Duration);
+
+        var reservedTableIds = _context.Reservations
+            .AsNoTracking()
+            .Where(r => r.SittingId == reservation.SittingId
+                     && r.ReservationId != reservation.ReservationId
+                     && r.Status != Reservation.ReservationStatus.Cancelled
+                     && r.Status != Reservation.ReservationStatus.Completed)
+            .Select(r => new { r.StartTime, r.Duration, TableIds = r.DiningTables.Select(t => t.TableId).ToList() })
+            .AsEnumerable()
+            .Where(r => r.StartTime < endTime && startTime < r.StartTime.AddMinutes(r.Duration))
+            .SelectMany(r => r.TableIds)
+            .ToHashSet();
+
+        var assigned = allTables.Where(t => assignedIds.Contains(t.TableId));
+        var available = allTables.Where(t => !assignedIds.Contains(t.TableId) && !reservedTableIds.Contains(t.TableId));
+
+
+        ViewData["AssignedTablesList"] = new SelectList(assigned, "TableId", "TableId", null, "AreaName");
+        ViewData["UnassignedTablesList"] = new SelectList(available, "TableId", "TableId", null, "AreaName");
+    }
+
     private void PopulateViewData(Reservation reservation)
     {
         PopulateViewData(reservation.StartTime, reservation.EndTime, reservation.SittingId, reservation.MemberNo, reservation.CapturedBy);
+        PopulateTableLists(reservation);
     }
 
     private void PopulateViewData()
