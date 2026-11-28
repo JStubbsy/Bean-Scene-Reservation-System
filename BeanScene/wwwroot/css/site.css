@@ -98,3 +98,106 @@ body {
         color: white;
     }
 }
+
+/*
+    Table assignment drag and drop
+*/
+
+.table-drop {
+    height: 100%;
+    min-height: 9rem;
+    padding: .5rem;
+    border: 2px dashed var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+    transition: border-color .15s, background-color .15s;
+}
+
+.table-drop.is-drop-target {
+    border-color: var(--bs-primary);
+    background-color: var(--bs-primary-bg-subtle);
+}
+
+.table-group + .table-group {
+    margin-top: .5rem;
+}
+
+.table-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .375rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.table-chip {
+    display: inline-flex;
+    cursor: grab;
+}
+
+.table-chip.is-dragging {
+    opacity: .4;
+}
+
+.table-drop-empty {
+    display: none;
+    margin: 0;
+    font-size: .875rem;
+    color: var(--bs-secondary-color);
+}
+
+.table-drop:not(:has(.table-chip)) .table-drop-empty {
+    display: block;
+}
+
+/* Area colours: light tint = not ticked, solid = ticked */
+.table-group {
+    --chip-subtle: var(--bs-secondary-bg-subtle);
+    --chip-border: var(--bs-secondary-border-subtle);
+    --chip-strong: var(--bs-secondary-text-emphasis);
+}
+
+    .table-group[data-area="Main"] {
+        --chip-subtle: var(--bs-primary-bg-subtle);
+        --chip-border: var(--bs-primary-border-subtle);
+        --chip-strong: var(--bs-primary-text-emphasis);
+    }
+
+    .table-group[data-area="Outside"] {
+        --chip-subtle: var(--bs-success-bg-subtle);
+        --chip-border: var(--bs-success-border-subtle);
+        --chip-strong: var(--bs-success-text-emphasis);
+    }
+
+    .table-group[data-area="Balcony"] {
+        --chip-subtle: var(--bs-warning-bg-subtle);
+        --chip-border: var(--bs-warning-border-subtle);
+        --chip-strong: var(--bs-warning-text-emphasis);
+    }
+
+.table-group-name {
+    font-size: .75rem;
+    font-weight: 600;
+    color: var(--chip-strong);
+    margin-bottom: .25rem;
+}
+
+.table-chip .btn {
+    font-weight: 500;
+    min-width: 3rem;
+    --bs-btn-color: var(--chip-strong);
+    --bs-btn-bg: var(--chip-subtle);
+    --bs-btn-border-color: var(--chip-border);
+    --bs-btn-hover-color: var(--chip-strong);
+    --bs-btn-hover-bg: var(--chip-border);
+    --bs-btn-hover-border-color: var(--chip-strong);
+    /* ticked (Bootstrap uses the "active" variables for .btn-check:checked) */
+    --bs-btn-active-color: var(--bs-body-bg);
+    --bs-btn-active-bg: var(--chip-strong);
+    --bs-btn-active-border-color: var(--chip-strong);
+}
+
+/* Tick mark so selection doesn't rely on colour alone */
+.btn-check:checked + .btn::before {
+    content: "✓ ";
+}
