@@ -12,7 +12,12 @@
     <div class="col-md-4">
         <form asp-action="Edit" class="d-flex flex-column gap-3">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+
             <input type="hidden" asp-for="ReservationId" />
+            <input type="hidden" asp-for="SittingId" />
+
+            <span asp-validation-for="SittingId" class="text-danger"></span>
 
             <div class="form-group">
                 <label asp-for="MemberNo" class="control-label"></label>

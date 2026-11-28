@@ -31,6 +31,20 @@ body {
 }
 
 /*
+    Sitting status
+*/
+
+.container .status-available {
+    --color: #198754;
+    --icon: '\F26A'; /* bi-check-circle-fill */
+}
+
+.container .status-unavailable {
+    --color: #dc3545;
+    --icon: '\F622'; /* bi-x-circle-fill */
+}
+
+/*
     Reservation status (table cells)
 */
 
