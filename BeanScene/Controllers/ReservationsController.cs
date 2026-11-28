@@ -101,7 +101,7 @@ public class ReservationsController : Controller
 
         if (reservation.EndTime <= reservation.StartTime)
         {
-            ModelState.AddModelError("EndTime", "End time must be after start time.");
+            ModelState.AddModelError("EndTime", "A reservation's end time must be after its start time.");
         }
         else
         {
@@ -153,12 +153,20 @@ public class ReservationsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int? reservationid, [Bind("ReservationId,MemberNo,CapturedBy,SittingId,ClientFirstName,ClientLastName,ClientEmail,ClientPhoneNumber,StartTime,EndTime,Duration,GuestCount,Source,Status,Notes")] Reservation reservation)
     {
-        if (reservationid != reservation.ReservationId) return NotFound();
+        if (reservationid != reservation.ReservationId)
+        {
+            return NotFound();
+        }
 
         if (reservation.EndTime <= reservation.StartTime)
-            ModelState.AddModelError("EndTime", "End time must be after start time.");
+        {
+            ModelState.AddModelError("EndTime", "A reservation's end time must be after its start time.");
+        }
+            
         else
+        {
             reservation.Duration = (int)(reservation.EndTime - reservation.StartTime).TotalMinutes;
+        }
 
         if (ModelState.IsValid)
         {
@@ -185,16 +193,22 @@ public class ReservationsController : Controller
     {
         var reservation = await _context.Reservations.FindAsync(reservationid);
         if (reservation == null)
+        {
             return NotFound("Reservation not found.");
+        }
 
         if (!Enum.TryParse(status, out Reservation.ReservationStatus statusEnum))
-            return BadRequest("Invalid status.");
+        { 
+            return BadRequest("Invalid status."); 
+        }
 
         reservation.Status = statusEnum;
         await _context.SaveChangesAsync();
 
         if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+        {
             return LocalRedirect(returnUrl);
+        }
 
         return RedirectToAction(nameof(Details), new { reservationid });
     }
