@@ -1,3 +1,11 @@
+:root {
+    --bean-deep: #083944;
+    --bean-mid: #2F6672;
+    --bean-bright: #4AA1B5;
+    --bean-tint: #F2F6F7;
+    --bean-muted: #51666B;
+}
+    
 html {
   font-size: 14px;
 }
@@ -28,6 +36,95 @@ body {
 
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
+}
+
+/*
+    Landing Page
+*/
+
+/* The white card that sits on the dark hero background */
+.landing-hero-card {
+    border-radius: 1.5rem;
+    overflow: hidden; /* keeps the right-hand panel inside the rounded corners */
+    background: #FFFFFF;
+}
+
+/* The heading: "Good coffee, good food, a table waiting for you." */
+.landing-hero-card .landing-display {
+    font-family: "Tangerine", cursive;
+    font-style: normal;
+    font-weight: 700;
+    font-size: clamp(3.5rem, 2.4rem + 4.5vw, 6.25rem);
+    line-height: 1;
+    color: var(--bean-deep);
+}
+
+/* The paragraph under the heading */
+.landing-lede {
+    max-width: 34rem;
+    margin: 0 0 2rem;
+    font-size: 1.125rem;
+    color: var(--bean-muted);
+}
+
+/* Right-hand light grey panel holding the beans */
+.landing-hero-media {
+    display: grid;
+    place-items: center;
+    padding: 2rem;
+    background: var(--bean-tint);
+}
+
+/* The bean image */
+.landing-hero-mark {
+    width: min(60%, 12rem);
+    height: auto;
+}
+
+ /* Book table button */
+
+.landing-btn-primary {
+    --bs-btn-color: var(--bean-deep);
+    --bs-btn-bg: var(--bean-bright);
+    --bs-btn-border-color: var(--bean-bright);
+    --bs-btn-hover-color: var(--bean-deep);
+    --bs-btn-hover-bg: #6BB7C8;
+    --bs-btn-hover-border-color: #6BB7C8;
+    --bs-btn-active-bg: #3E8C9E;
+    --bs-btn-active-border-color: #3E8C9E;
+    font-weight: 600;
+    padding-inline: 1.5rem;
+}
+
+@media (min-width: 768px) {
+    .landing-hero-mark {
+        width: min(100%, 20rem);
+    }
+}
+
+/* Animations: the card rises in, and the beans sway once */
+@media (prefers-reduced-motion: no-preference) {
+    @keyframes landing-float {
+        50% {
+            translate: 0 -.75rem;
+            rotate: -3deg;
+        }
+    }
+
+    @keyframes landing-rise {
+        from {
+            opacity: 0;
+            translate: 0 1.5rem;
+        }
+    }
+
+    .landing-hero-card {
+        animation: landing-rise .8s cubic-bezier(.2, .7, .2, 1) both;
+    }
+
+    .landing-hero-mark {
+        animation: landing-rise .8s .15s cubic-bezier(.2, .7, .2, 1) both, landing-float 3.5s .9s ease-in-out 1;
+    }
 }
 
 /*

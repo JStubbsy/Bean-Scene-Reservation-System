@@ -28,10 +28,10 @@ public class SittingsController : Controller
             sittings = sittings.Where(s => s.SittingType!.Name.Contains(search));
         }
 
-        // Only show sittings on or after the chosen date
+        // Only show sittings on the chosen date
         if (date != null)
         {
-            sittings = sittings.Where(s => s.SittingDate >= date);
+            sittings = sittings.Where(s => s.SittingDate == date);
         }
 
         // Sort by date, then start time
