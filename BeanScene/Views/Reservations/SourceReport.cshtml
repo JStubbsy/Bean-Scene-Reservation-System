@@ -1,0 +1,57 @@
+@model IEnumerable<BeanScene.Models.SourceReport>
+
+@{
+    ViewData["Title"] = "Reservations by source";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-auto">
+        <label class="form-label" for="from">From</label>
+        <input type="date" class="form-control" id="from" name="from" value="@ViewData["From"]" />
+    </div>
+    <div class="col-auto">
+        <label class="form-label" for="to">To</label>
+        <input type="date" class="form-control" id="to" name="to" value="@ViewData["To"]" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Filter</button>
+        <a asp-action="SourceReport" class="btn btn-secondary">
+            <i class="bi bi-arrow-counterclockwise me-1"></i>
+            Reset
+        </a>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Source</th>
+                <th>@Html.DisplayNameFor(m => m.ReservationCount)</th>
+                <th>@Html.DisplayNameFor(m => m.GuestCount)</th>
+                <th>@Html.DisplayNameFor(m => m.Percentage)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var row in Model)
+            {
+                <tr>
+                    <td>@row.Source</td>
+                    <td>@row.ReservationCount</td>
+                    <td>@row.GuestCount</td>
+                    <td>@row.Percentage %</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr class="fw-bold">
+                <td>Total</td>
+                <td>@Model.Sum(r => r.ReservationCount)</td>
+                <td>@Model.Sum(r => r.GuestCount)</td>
+                <td>100 %</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>

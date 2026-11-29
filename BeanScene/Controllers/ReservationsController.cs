@@ -84,6 +84,54 @@ public class ReservationsController : Controller
         return View(await data.ToListAsync());
     }
 
+    // GET: RESERVATIONS/SourceReport
+    [Authorize(Roles = "Manager")]
+    public async Task<IActionResult> SourceReport(DateOnly? from, DateOnly? to)
+    {
+        IQueryable<Reservation> query = _context.Reservations
+            .Where(r => r.Status != Reservation.ReservationStatus.Cancelled); // Leave out cancelled ones
+
+        // Date filter, based on the sitting's date
+        if (from.HasValue) query = query.Where(r => r.Sitting.SittingDate >= from.Value);
+        if (to.HasValue) query = query.Where(r => r.Sitting.SittingDate <= to.Value);
+
+        // GroupBy runs in SQL: one result per Source, with a count and a guest total
+        var grouped = await query
+            .GroupBy(r => r.Source)
+            .Select(g => new
+            {
+                Source = g.Key,
+                ReservationCount = g.Count(),
+                GuestCount = g.Sum(r => r.GuestCount)
+            })
+            .ToListAsync();
+
+        var total = grouped.Sum(g => g.ReservationCount);
+
+        // Start from every enum value
+        var rows = Enum.GetValues<Reservation.ReservationSource>()
+            .Select(source =>
+            {
+                var match = grouped.FirstOrDefault(g => g.Source == source);
+                var count = match?.ReservationCount ?? 0;
+                return new SourceReport
+                {
+                    Source = source,
+                    ReservationCount = count,
+                    GuestCount = match?.GuestCount ?? 0,
+                    Percentage = total == 0 ? 0 : Math.Round(count * 100.0 / total, 1)
+                };
+            })
+            .OrderByDescending(r => r.ReservationCount)
+            .ToList();
+
+        // Keep the filter values so the view can show them again
+        ViewData["From"] = from?.ToString("yyyy-MM-dd");
+        ViewData["To"] = to?.ToString("yyyy-MM-dd");
+
+        return View(rows);
+    }
+
     // GET: RESERVATIONS/MemberIndex
 
     [Authorize(Roles = "Member")]
