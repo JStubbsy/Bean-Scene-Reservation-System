@@ -13,6 +13,29 @@
     </a>
 </p>
 
+<form method="get" class="d-flex flex-wrap gap-2 mb-3">
+    @Html.Editor(
+        "search",                 
+        new                        
+        {
+            htmlAttributes = new   
+            {
+                placeholder = "Search...",
+                @class = "form-control form-control-sm w-auto",
+                aria_label = "Search for a reservation by client surname, email, phone no. or reservation status"
+            }
+        }
+    )
+
+    <button type="submit" class="btn btn-primary btn-sm">
+        <i class="bi bi-search me-1" aria-hidden="true"></i>Search
+    </button>
+    <a asp-action="Index" class="btn btn-secondary btn-sm">
+        <i class="bi bi-arrow-counterclockwise me-1"></i>
+        Reset
+    </a>
+</form>
+
 <table class="table">
     <thead>
         <tr>

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using System.Resources;
 using System.Security.Claims;
 
 public class ReservationsController : Controller
@@ -16,14 +17,34 @@ public class ReservationsController : Controller
     }
 
     // GET: RESERVATIONS
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string? search)
     {
-        var reservations = await _context.Reservations
-        .Include(r => r.Sitting)
-        .ThenInclude(s => s.SittingType)
-        .ToListAsync();
+        IQueryable<Reservation> reservations = _context.Reservations
+            .Include(r => r.Sitting)
+            .ThenInclude(r => r.SittingType);
 
-        return View(reservations);
+
+        // Search by client surname, email, phone no. and reservation status
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var searchItem = search.Trim();
+
+            // Find every status enum that contains the status text (Pending, Confirmed, Seated, Completed, or Cancelled).
+            var statuses = Enum.GetValues<Reservation.ReservationStatus>()
+                .Where(s => s.ToString().Contains(searchItem, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+            reservations = reservations.Where(r =>
+                r.ClientLastName.Contains(searchItem) ||
+                r.ClientEmail.Contains(searchItem) ||
+                r.ClientPhoneNumber.Contains(searchItem) ||
+                statuses.Contains(r.Status));
+        }
+
+        // Keep search so the view can show it  
+        ViewData["Search"] = search;
+
+        return View(await reservations.ToListAsync());
     }
 
     // GET: RESERVATIONS/MemberIndex
