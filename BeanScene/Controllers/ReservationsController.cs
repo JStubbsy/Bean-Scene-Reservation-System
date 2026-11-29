@@ -47,6 +47,43 @@ public class ReservationsController : Controller
         return View(await reservations.ToListAsync());
     }
 
+    // GET: RESERVATIONS/Pending14Days
+    [Authorize(Roles = "Manager")]
+    public async Task<IActionResult> Pending14Days()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var lastDay = today.AddDays(13); // Today + another 13 days
+        var now = TimeOnly.FromDateTime(DateTime.Now);
+
+        var data = _context.Reservations
+                   .Include(r => r.Sitting)
+                   .ThenInclude(s => s.SittingType)
+                   .Where(r =>
+                       // Status must be Pending
+                       r.Status == Reservation.ReservationStatus.Pending
+                       && (
+                           // Tomorrow up to 13 days after today
+                           (r.Sitting.SittingDate > today && r.Sitting.SittingDate <= lastDay)
+                           ||
+                           // Today, but only reservations that haven't started yet
+                           (r.Sitting.SittingDate == today && r.StartTime >= now)
+                       )
+                   )
+                   .OrderBy(r => r.Sitting.SittingDate)
+                   .ThenBy(r => r.StartTime);
+
+        var reservations = await data.ToListAsync();
+
+        // EndTime isn't stored in the databse [NotMapped], so work it out from Duration
+        foreach (var reservation in reservations)
+        {
+            reservation.EndTime = reservation.StartTime.AddMinutes(reservation.Duration);
+        }
+
+        // Load Pending14Days "report" view
+        return View(await data.ToListAsync());
+    }
+
     // GET: RESERVATIONS/MemberIndex
 
     [Authorize(Roles = "Member")]
