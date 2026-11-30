@@ -1,7 +1,7 @@
 @model IEnumerable<BeanScene.Models.Reservation>
 
 @{
-    ViewData["Title"] = "Pending reservations within 14 days";
+    ViewData["Title"] = "Pending reservations";
 }
 
 <h1>@ViewData["Title"]</h1>
@@ -12,12 +12,6 @@
     <table class="table">
         <thead>
             <tr>
-                <th>
-                    @Html.DisplayNameFor(model => model.MemberNo)
-                </th>
-                <th>
-                    @Html.DisplayNameFor(model => model.CapturedBy)
-                </th>
                 <th>
                     @Html.DisplayNameFor(model => model.Sitting.SittingType.Name)
                 </th>
@@ -49,12 +43,6 @@
             @foreach (var item in Model)
             {
                 <tr>
-                    <td>
-                        @Html.DisplayFor(model => item.MemberNo)
-                    </td>
-                    <td>
-                        @Html.DisplayFor(model => item.CapturedBy)
-                    </td>
                     <td>
                         @Html.DisplayFor(model => item.Sitting.SittingType.Name)
                     </td>

@@ -99,6 +99,8 @@
                 </div>
             </fieldset>
 
+            @* Drag and drop functionality*@
+
             @{
                 var availableTables = ViewBag.UnassignedTablesList as IEnumerable<SelectListItem> ?? Enumerable.Empty<SelectListItem>();
                 var assignedTables = ViewBag.AssignedTablesList as IEnumerable<SelectListItem> ?? Enumerable.Empty<SelectListItem>();
