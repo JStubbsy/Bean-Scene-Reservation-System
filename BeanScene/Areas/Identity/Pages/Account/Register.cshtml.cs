@@ -31,14 +31,20 @@ public class RegisterModel : PageModel
     private readonly ILogger<RegisterModel> _logger;
     private readonly IEmailSender _emailSender;
 
+    // Add role support (assigning default role to user on registration)
+    private readonly RoleManager<IdentityRole> _roleManager;
+    private const string _defaultUserRole = "Member";
+
     public RegisterModel(
         UserManager<ApplicationUser> userManager,
+        RoleManager<IdentityRole> roleManager,
         IUserStore<ApplicationUser> userStore,
         SignInManager<ApplicationUser> signInManager,
         ILogger<RegisterModel> logger,
         IEmailSender emailSender)
     {
         _userManager = userManager;
+        _roleManager = roleManager;
         _userStore = userStore;
         _emailStore = GetEmailStore();
         _signInManager = signInManager;
@@ -123,16 +129,39 @@ public class RegisterModel : PageModel
         ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
         if (ModelState.IsValid)
         {
+            // Blank user object
             var user = CreateUser();
 
+            // Set first & last names
+            user.FirstName = Input.FirstName;
+            user.LastName = Input.LastName;
+
+            // Set other information (username, email, etc)
             await _userStore.SetUserNameAsync(user, Input.Email, CancellationToken.None);
             await _emailStore.SetEmailAsync(user, Input.Email, CancellationToken.None);
+
+            // Create new user successfully
             var result = await _userManager.CreateAsync(user, Input.Password);
 
+            // Check if user created successfully
             if (result.Succeeded)
             {
                 _logger.LogInformation("User created a new account with password.");
 
+                // Check if default role exists in database
+                if (await _roleManager.RoleExistsAsync(_defaultUserRole))
+                {
+                    // Role exists - assign to user
+                    await _userManager.AddToRoleAsync(user, _defaultUserRole);
+                    _logger.LogInformation($"Role '{_defaultUserRole}' was assigned to new user '{user.UserName}'.");
+                }
+                else
+                {
+                    // Role doesn't exist - error
+                    _logger.LogError($"Role '{_defaultUserRole}' does not exist.");
+                }
+
+                // Send confirmation email and finish up.
                 var userId = await _userManager.GetUserIdAsync(user);
                 var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
                 code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
