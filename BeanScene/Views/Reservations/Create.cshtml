@@ -86,14 +86,17 @@
                         <span asp-validation-for="GuestCount" class="text-danger"></span>
                     </div>
                     <div class="col-sm-6">
-                        <label asp-for="Source" class="form-label"></label>
-                        <select asp-for="Source" class="form-select" asp-items="Html.GetEnumSelectList<Reservation.ReservationSource>()"></select>
-                        <span asp-validation-for="Source" class="text-danger"></span>
-                    </div>
-                    <div class="col-sm-6">
                         <label asp-for="Status" class="form-label"></label>
                         <input type="text" class="form-control" value="@Model.Status" disabled />
                     </div>
+                    @if (User.IsInRole("Staff") || User.IsInRole("Manager"))
+                    {
+                        <div class="col-sm-6">
+                            <label asp-for="Source" class="form-label"></label>
+                            <select asp-for="Source" class="form-select" asp-items="Html.GetEnumSelectList<Reservation.ReservationSource>()"></select>
+                            <span asp-validation-for="Source" class="text-danger"></span>
+                        </div>
+                    }
                     <div class="col-12">
                         <label asp-for="Notes" class="form-label"></label>
                         <textarea asp-for="Notes" class="form-control" rows="3"
