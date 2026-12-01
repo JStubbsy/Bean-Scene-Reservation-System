@@ -1,9 +1,4 @@
 :root {
-    --bean-deep: #083944;
-    --bean-mid: #2F6672;
-    --bean-bright: #4AA1B5;
-    --bean-tint: #F2F6F7;
-    --bean-muted: #51666B;
 }
     
 html {
@@ -84,14 +79,15 @@ body {
  /* Book table button */
 
 .landing-btn-primary {
-    --bs-btn-color: var(--bean-deep);
-    --bs-btn-bg: var(--bean-bright);
-    --bs-btn-border-color: var(--bean-bright);
+    --bs-btn-color: #000000;
+    --bs-btn-bg: #9FD3DF;
+    --bs-btn-border-color: #9FD3DF;
     --bs-btn-hover-color: var(--bean-deep);
-    --bs-btn-hover-bg: #6BB7C8;
-    --bs-btn-hover-border-color: #6BB7C8;
-    --bs-btn-active-bg: #3E8C9E;
-    --bs-btn-active-border-color: #3E8C9E;
+    --bs-btn-hover-bg: #BFE2EA;
+    --bs-btn-hover-border-color: #BFE2EA;
+    --bs-btn-active-color: var(--bean-deep);
+    --bs-btn-active-bg: #7FC2D1;
+    --bs-btn-active-border-color: #7FC2D1;
     font-weight: 600;
     padding-inline: 1.5rem;
 }
