@@ -21,16 +21,16 @@
     <thead>
         <tr>
             <th>
-                @Html.DisplayNameFor(model => model.Sitting)
+                Date
             </th>
             <th>
                 Reservation Time
             </th>
             <th>
-                @Html.DisplayNameFor(model => model.Sitting.SittingType.Name)
+                Sitting
             </th>
             <th>
-                # People
+                People
             </th>
             <th>
                 @Html.DisplayNameFor(model => model.Status)
@@ -42,7 +42,10 @@
                 @Html.DisplayNameFor(model => model.ClientEmail)
             </th>
             <th>
-                @Html.DisplayNameFor(model => model.ClientPhoneNumber)
+                Phone No.
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Notes)
             </th>
             <th></th>
         </tr>
@@ -51,7 +54,7 @@
 @foreach (var item in Model) {
         <tr>
             <td>
-                @Html.DisplayFor(model => item.SittingId)
+                @Html.DisplayFor(model => item.Sitting.SittingDate)
             </td>
             <td>
                 @Html.DisplayFor(model => item.StartTime) - @Html.DisplayFor(model => item.EndTime)
@@ -74,6 +77,9 @@
             <td>
                 @Html.DisplayFor(model => item.ClientPhoneNumber)
             </td>
+            <td>
+                @Html.DisplayFor(model => item.Notes)
+            </td>   
 
             <td class="d-flex gap-1">
             <form asp-action="UpdateStatus" asp-route-reservationid="@item.ReservationId" method="post" class="d-inline">
