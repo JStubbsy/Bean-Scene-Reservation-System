@@ -1,5 +1,19 @@
-﻿﻿@* Custom nav for member/user/customer *@
+﻿@* Custom nav for member/user/customer *@
 
-<li class="nav-item">
-    <a class="nav-link text-dark" asp-area="" asp-controller="Reservations" asp-action="MemberIndex">My reservations</a>
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+
+    var reservationsActive = controller == "Reservations" && action is "MemberIndex" or "Create";
+}
+
+<li class="nav-item dropdown">
+    <a class="nav-link text-dark dropdown-toggle @(reservationsActive ? "active" : "")" href="#" id="navbarDropdownMember" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-book-half"></i>
+        Reservations
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="navbarDropdownMember">
+        <li><a class="dropdown-item" asp-area="" asp-controller="Reservations" asp-action="Create">Add reservation</a></li>
+        <li><a class="dropdown-item" asp-area="" asp-controller="Reservations" asp-action="MemberIndex">My reservations</a></li>
+    </ul>
 </li>
