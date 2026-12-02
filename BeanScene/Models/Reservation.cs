@@ -41,10 +41,16 @@ namespace BeanScene.Models
         [DisplayName("Start time")]
         public TimeOnly StartTime { get; set; }
 
+        private TimeOnly? _endTime;
+
         [NotMapped]
         [DataType(DataType.Time)]
         [DisplayName("End time")]
-        public TimeOnly EndTime { get; set; }
+        public TimeOnly EndTime
+        {
+            get => _endTime ?? StartTime.AddMinutes(Duration);
+            set => _endTime = value;
+        }
 
         [Range(30, 300, ErrorMessage = "Duration must be 30 to 300 minutes (5 hours).")]
         public int Duration { get; set; } = 90;
