@@ -1,7 +1,15 @@
 ﻿﻿@* Custom nav for managers *@
 
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+
+    var sittingsActive = controller is "Sittings" or "SittingTypes";
+    var reportsActive = controller == "Reservations" && action is "Pending14Days" or "SourceReport";
+}
+
 <li class="nav-item dropdown">
-    <a class="nav-link text-dark dropdown-toggle" href="#" id="navbarDropdownSittings" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    <a class="nav-link text-dark dropdown-toggle @(sittingsActive ? "active" : "")" href="#" id="navbarDropdownSittings" role="button" data-bs-toggle="dropdown" aria-expanded="false">
         <i class="bi bi-fork-knife"></i>
         Sittings
     </a>
@@ -14,7 +22,7 @@
     </ul>
 </li>
 <li class="nav-item dropdown">
-    <a class="nav-link text-dark dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    <a class="nav-link text-dark dropdown-toggle @(reportsActive ? "active" : "")" href="#" id="navbarDropdownReports" role="button" data-bs-toggle="dropdown" aria-expanded="false">
         <i class="bi bi-file-bar-graph"></i>
         Reports
     </a>

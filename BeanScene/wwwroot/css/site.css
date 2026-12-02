@@ -34,6 +34,15 @@ body {
 }
 
 /*
+    Navbar: active tab
+*/
+.navbar .nav-link.active {
+    background-color: #9fd3df8a;
+    border-radius: var(--bs-border-radius);
+    font-weight: 600;
+}
+
+/*
     Landing Page
 */
 
