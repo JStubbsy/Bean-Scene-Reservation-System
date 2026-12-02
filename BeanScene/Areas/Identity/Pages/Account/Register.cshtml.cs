@@ -2,6 +2,7 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 
 using BeanScene.Data;
+using BeanScene.Models;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -30,6 +31,7 @@ public class RegisterModel : PageModel
     private readonly IUserEmailStore<ApplicationUser> _emailStore;
     private readonly ILogger<RegisterModel> _logger;
     private readonly IEmailSender _emailSender;
+    private readonly ApplicationDbContext _context;
 
     // Add role support (assigning default role to user on registration)
     private readonly RoleManager<IdentityRole> _roleManager;
@@ -41,8 +43,10 @@ public class RegisterModel : PageModel
         IUserStore<ApplicationUser> userStore,
         SignInManager<ApplicationUser> signInManager,
         ILogger<RegisterModel> logger,
-        IEmailSender emailSender)
+        IEmailSender emailSender,
+        ApplicationDbContext context)
     {
+        _context = context;
         _userManager = userManager;
         _roleManager = roleManager;
         _userStore = userStore;
@@ -154,6 +158,10 @@ public class RegisterModel : PageModel
                     // Role exists - assign to user
                     await _userManager.AddToRoleAsync(user, _defaultUserRole);
                     _logger.LogInformation($"Role '{_defaultUserRole}' was assigned to new user '{user.UserName}'.");
+
+                    // Give the new user a Member row (MemberNo) so their reservations link to them
+                    _context.Members.Add(new Member { AspNetUserId = user.Id });
+                    await _context.SaveChangesAsync();
                 }
                 else
                 {
