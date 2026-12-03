@@ -58,6 +58,9 @@
                 @Html.DisplayNameFor(model => model.ClientPhoneNumber)
             </th>
             <th>
+                @Html.DisplayNameFor(model => model.Sitting.SittingDate)
+            </th>
+            <th>
                 @Html.DisplayNameFor(model => model.StartTime)
             </th>
             <th>
@@ -92,6 +95,9 @@
             </td>
             <td>
                 @Html.DisplayFor(model => item.ClientPhoneNumber)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Sitting.SittingDate)
             </td>
             <td>
                 @Html.DisplayFor(model => item.StartTime)
