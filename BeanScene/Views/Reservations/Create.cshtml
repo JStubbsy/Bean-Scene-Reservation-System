@@ -9,6 +9,38 @@
 
 <div class="row">
     <div class="col-lg-10 col-xl-8">
+        <div class="accordion mb-4" id="reservationHelp">
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button"
+                            data-bs-toggle="collapse" data-bs-target="#reservationHelpBody"
+                            aria-expanded="false" aria-controls="reservationHelpBody">
+                        <i class="bi bi-info-circle me-2"></i>How to make a reservation
+                    </button>
+                </h2>
+                <div id="reservationHelpBody" class="accordion-collapse collapse">
+                    <div class="accordion-body">
+                        <ol class="mb-0">
+                            @if (User.IsInRole("Staff") || User.IsInRole("Manager"))
+                            {
+                                <li><strong>Staff details:</strong> pick the member (leave blank for a non-member), then pick who captured the booking.</li>
+                            }
+                            <li><strong>Client details:</strong> enter first and last name, email, and a phone number.</li>
+                            <li><strong>Booking details:</strong> choose the sitting, start and end time, and number of guests.</li>
+                            @if (User.IsInRole("Staff") || User.IsInRole("Manager"))
+                            {
+                                <li><strong>Source:</strong> select where the booking came from (Web, In Person, Email or Phone).</li>
+                            }
+                            <li><strong>Notes (optional):</strong> add any dietary needs, special occasions or seating preferences.</li>
+                            <li>Click <strong>Create reservation</strong>.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+            </div>
+        </div>
+
         <form asp-action="Create">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
