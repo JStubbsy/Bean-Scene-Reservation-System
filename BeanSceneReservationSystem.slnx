@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="BeanScene.Tests/BeanScene.Tests.csproj" Id="acf90c85-7455-4697-91e8-db0022fc7e06" />
   <Project Path="BeanScene/BeanScene.csproj" />
 </Solution>
