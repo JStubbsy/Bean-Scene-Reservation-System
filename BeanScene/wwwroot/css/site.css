@@ -137,12 +137,12 @@ body {
 */
 
 .container .status-available {
-    --color: #198754;
+    --color: #146c43;
     --icon: '\F26A'; /* bi-check-circle-fill */
 }
 
 .container .status-unavailable {
-    --color: #dc3545;
+    --color: #b02a37;
     --icon: '\F622'; /* bi-x-circle-fill */
 }
 
@@ -151,27 +151,27 @@ body {
 */
 
 .container .status-pending {
-    --color: #ff9900;
+    --color: #a65400;
     --icon: '\F5D4'; /* bi-three-dots */
 }
 
 .container .status-confirmed {
-    --color: #228855;
+    --color: #146c43;
     --icon: '\F272'; /* bi-check2 */
 }
 
-.container .status-inprogress {
-    --color: #1166ff;
+.container .status-seated {
+    --color: #0b5ed7;
     --icon: '\F66B'; /* bi-activity */
 }
 
 .container .status-completed {
-    --color: #667777;
-    --icon: '\F26F'; /* bi-check2-all */
+    --color: #0b5ed7;
+    --icon: '\F66B'; /* bi-check2-all */
 }
 
 .container .status-cancelled {
-    --color: #dd3344;
+    --color: #b02a37;
     --icon: '\F622'; /* bi-x-circle-fill */
 }
 
@@ -181,24 +181,25 @@ body {
     white-space: nowrap;
 }
 
-    .container .status-td::before {
-        display: inline-block;
-        font-family: bootstrap-icons !important;
-        font-weight: 400 !important;
-        line-height: 1;
-        vertical-align: middle;
-        content: var(--icon, '\F50C'); /* Load a Bootstrap Icon - default to bi-question */
-    }
+.container .status-td::before {
+    display: inline-block;
+    font-family: bootstrap-icons !important;
+    font-weight: 400 !important;
+    line-height: 1;
+    vertical-align: middle;
+    content: var(--icon, '\F50C'); /* Load a Bootstrap Icon - default to bi-question */
+}
 
 /* Button styling */
 .container .status-buttons .btn {
-    border: 1px solid var(--color);
-    color: var(--color);
-    /* Style the status button if it has the "active" class */
-    &.active {
-        background-color: var(--color);
-        color: white;
-    }
+    --bs-btn-color: var(--color);
+    --bs-btn-border-color: var(--color);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--color);
+    --bs-btn-hover-border-color: var(--color);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--color);
+    --bs-btn-active-border-color: var(--color);
 }
 
 /*
@@ -259,23 +260,23 @@ body {
     --chip-strong: var(--bs-secondary-text-emphasis);
 }
 
-    .table-group[data-area="Main"] {
-        --chip-subtle: var(--bs-primary-bg-subtle);
-        --chip-border: var(--bs-primary-border-subtle);
-        --chip-strong: var(--bs-primary-text-emphasis);
-    }
+.table-group[data-area="Main"] {
+    --chip-subtle: var(--bs-primary-bg-subtle);
+    --chip-border: var(--bs-primary-border-subtle);
+    --chip-strong: var(--bs-primary-text-emphasis);
+}
 
-    .table-group[data-area="Outside"] {
-        --chip-subtle: var(--bs-success-bg-subtle);
-        --chip-border: var(--bs-success-border-subtle);
-        --chip-strong: var(--bs-success-text-emphasis);
-    }
+.table-group[data-area="Outside"] {
+    --chip-subtle: var(--bs-success-bg-subtle);
+    --chip-border: var(--bs-success-border-subtle);
+    --chip-strong: var(--bs-success-text-emphasis);
+}
 
-    .table-group[data-area="Balcony"] {
-        --chip-subtle: var(--bs-warning-bg-subtle);
-        --chip-border: var(--bs-warning-border-subtle);
-        --chip-strong: var(--bs-warning-text-emphasis);
-    }
+.table-group[data-area="Balcony"] {
+    --chip-subtle: var(--bs-warning-bg-subtle);
+    --chip-border: var(--bs-warning-border-subtle);
+    --chip-strong: var(--bs-warning-text-emphasis);
+}
 
 .table-group-name {
     font-size: .75rem;
