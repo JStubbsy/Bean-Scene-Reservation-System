@@ -144,31 +144,43 @@ public class RegisterModel : PageModel
             await _userStore.SetUserNameAsync(user, Input.Email, CancellationToken.None);
             await _emailStore.SetEmailAsync(user, Input.Email, CancellationToken.None);
 
-            // Create new user successfully
-            var result = await _userManager.CreateAsync(user, Input.Password);
+            // All registration creation is succeeded together or are rolled back together
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+            IdentityResult result;
 
-            // Check if user created successfully
-            if (result.Succeeded)
+            try
             {
-                _logger.LogInformation("User created a new account with password.");
-
-                // Check if default role exists in database
-                if (await _roleManager.RoleExistsAsync(_defaultUserRole))
+                result = await _userManager.CreateAsync(user, Input.Password);
+                if (!result.Succeeded)
                 {
-                    // Role exists - assign to user
-                    await _userManager.AddToRoleAsync(user, _defaultUserRole);
-                    _logger.LogInformation($"Role '{_defaultUserRole}' was assigned to new user '{user.UserName}'.");
-
-                    // Give the new user a Member row (MemberNo) so their reservations link to them
-                    _context.Members.Add(new Member { AspNetUserId = user.Id });
-                    await _context.SaveChangesAsync();
+                    await transaction.RollbackAsync();
                 }
                 else
                 {
-                    // Role doesn't exist - error
-                    _logger.LogError($"Role '{_defaultUserRole}' does not exist.");
-                }
+                    if (!await _roleManager.RoleExistsAsync(_defaultUserRole))
+                        throw new InvalidOperationException($"Role '{_defaultUserRole}' does not exist.");
 
+                    var roleResult = await _userManager.AddToRoleAsync(user, _defaultUserRole);
+                    if (!roleResult.Succeeded)
+                        throw new InvalidOperationException("Failed to assign role to new user.");
+
+                    _context.Members.Add(new Member { AspNetUserId = user.Id });
+                    await _context.SaveChangesAsync();
+
+                    await transaction.CommitAsync();
+                    _logger.LogInformation($"User '{user.UserName}' registered with role and member record.");
+                }
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                _logger.LogError(ex, $"Registration failed and was rolled back for {Input.Email}.");
+                ModelState.AddModelError(string.Empty, "Registration failed. Please try again.");
+                return Page();
+            }
+
+            if (result.Succeeded)
+            {
                 // Send confirmation email and finish up.
                 var userId = await _userManager.GetUserIdAsync(user);
                 var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
@@ -192,6 +204,7 @@ public class RegisterModel : PageModel
                     return LocalRedirect(returnUrl);
                 }
             }
+
             foreach (var error in result.Errors)
             {
                 ModelState.AddModelError(string.Empty, error.Description);
