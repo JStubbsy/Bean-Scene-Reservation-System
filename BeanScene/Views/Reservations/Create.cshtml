@@ -98,18 +98,18 @@
                 <legend class="fs-5">Booking details</legend>
                 <div class="row g-3">
                     <div class="col-sm-6 col-lg-3">
-                        <label asp-for="Sitting" class="form-label"></label>
+                        <label asp-for="SittingId" class="form-label">Sitting</label>
                         <select asp-for="SittingId" class="form-select" asp-items="ViewBag.SittingList"></select>
                         <span asp-validation-for="SittingId" class="text-danger"></span>
                     </div>
                     <div class="col-sm-6 col-lg-3">
                         <label asp-for="StartTime" class="form-label"></label>
-                        <select name="StartTime" class="form-select" asp-items="ViewBag.StartTimeList"></select>
+                        <select id="StartTime" name="StartTime" class="form-select" asp-items="ViewBag.StartTimeList"></select>
                         <span asp-validation-for="StartTime" class="text-danger"></span>
                     </div>
                     <div class="col-sm-6 col-lg-3">
                         <label asp-for="EndTime" class="form-label"></label>
-                        <select name="EndTime" class="form-select" asp-items="ViewBag.EndTimeList"></select>
+                        <select id="EndTime" name="EndTime" class="form-select" asp-items="ViewBag.EndTimeList"></select>
                         <span asp-validation-for="EndTime" class="text-danger"></span>
                     </div>
                     <div class="col-sm-6 col-lg-3">
@@ -119,7 +119,7 @@
                     </div>
                     <div class="col-sm-6">
                         <label asp-for="Status" class="form-label"></label>
-                        <input type="text" class="form-control" value="@Model.Status" disabled />
+                        <input asp-for="Status" class="form-control" disabled />
                     </div>
                     @if (User.IsInRole("Staff") || User.IsInRole("Manager"))
                     {
