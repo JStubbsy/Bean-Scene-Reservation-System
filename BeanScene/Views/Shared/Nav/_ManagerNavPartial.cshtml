@@ -1,0 +1,33 @@
+﻿﻿@* Custom nav for managers *@
+
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+
+    var sittingsActive = controller is "Sittings" or "SittingTypes";
+    var reportsActive = controller == "Reservations" && action is "Pending14Days" or "SourceReport";
+}
+
+<li class="nav-item dropdown">
+    <a class="nav-link text-dark dropdown-toggle @(sittingsActive ? "active" : "")" href="#" id="navbarDropdownSittings" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-fork-knife"></i>
+        Sittings
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="navbarDropdownSittings">
+        <li><a class="dropdown-item" asp-area="" asp-controller="SittingTypes" asp-action="Index">Manage stitting types</a></li>
+        <li><a class="dropdown-item" asp-area="" asp-controller="SittingTypes" asp-action="Create">Add sitting type</a></li>
+        <li><hr class="dropdown-divider" /></li>
+        <li><a class="dropdown-item" asp-area="" asp-controller="Sittings" asp-action="Index">Manage sittings</a></li>
+        <li><a class="dropdown-item" asp-area="" asp-controller="Sittings" asp-action="Create">Add sittings</a></li>
+    </ul>
+</li>
+<li class="nav-item dropdown">
+    <a class="nav-link text-dark dropdown-toggle @(reportsActive ? "active" : "")" href="#" id="navbarDropdownReports" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-file-bar-graph"></i>
+        Reports
+    </a>
+    <ul class="dropdown-menu">
+        <li><a class="dropdown-item" asp-area="" asp-controller="Reservations" asp-action="Pending14Days">Pending reservations within 14 days</a></li>
+        <li><a class="dropdown-item" asp-area="" asp-controller="Reservations" asp-action="SourceReport">Reservations by source</a></li>
+    </ul>
+</li>

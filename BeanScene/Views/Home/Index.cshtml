@@ -2,7 +2,28 @@
     ViewData["Title"] = "Home Page";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+@section Styles {
+    <link rel="stylesheet" href="~/css/landing.css" asp-append-version="true" />
+}
+
+<div class="card landing-hero-card border-0 shadow-lg">
+    <div class="row g-0">
+
+        <div class="col-md-7">
+            <div class="card-body p-4 p-lg-5">
+                <h1 id="hero-title" class="landing-display card-title">Breakfast, lunch or dinner, your table is ready.</h1>
+                <p class="card-text landing-lede">
+                    From your first flat white to dessert after dark, Bean Scene is the kind of place you'll want to come back to.
+                </p>
+                <a class="btn btn-lg landing-btn-primary" asp-controller="Reservations" asp-action="Create">
+                    Book a table <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </a>
+            </div>
+        </div>       
+
+        <div class="col-md-5 landing-hero-media">
+            <img class="landing-hero-mark" src="~/images/symbol/svg/symbol-primary-transparent.svg" alt="" />
+        </div>
+
+    </div>
 </div>

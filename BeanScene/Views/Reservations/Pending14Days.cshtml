@@ -1,0 +1,75 @@
+@model IEnumerable<BeanScene.Models.Reservation>
+
+@{
+    ViewData["Title"] = "Pending reservations";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<p>This form shows the pending reservation for the next 14 days</p>
+
+<div class="table-responsive">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>
+                    @Html.DisplayNameFor(model => model.Sitting.SittingType.Name)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.FullName)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.ClientEmail)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.ClientPhoneNumber)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.StartTime)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.EndTime)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.GuestCount)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.Status)
+                </th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>
+                        @Html.DisplayFor(model => item.Sitting.SittingType.Name)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(model => item.FullName)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(model => item.ClientEmail)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(model => item.ClientPhoneNumber)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(model => item.StartTime)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(model => item.EndTime)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(model => item.GuestCount)
+                    </td>
+                    <td class="status-td status-@item.Status.ToString().ToLower()">
+                        @Html.DisplayFor(model => item.Status)
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+

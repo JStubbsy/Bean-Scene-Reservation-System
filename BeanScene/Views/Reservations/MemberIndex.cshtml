@@ -1,0 +1,97 @@
+@model IEnumerable<BeanScene.Models.Reservation>
+
+@{
+    ViewData["Title"] = "My Reservations";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>
+        Make reservation
+    </a>
+</p>
+
+<p>Here is a list of all of your previous reservations with us, showing the most recent first.</p>
+
+
+<div class="table-responsive">
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                Date
+            </th>
+            <th>
+                Reservation Time
+            </th>
+            <th>
+                Sitting
+            </th>
+            <th>
+                People
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Status)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.FullName)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.ClientEmail)
+            </th>
+            <th>
+                Phone No.
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Notes)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(model => item.Sitting.SittingDate)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.StartTime) - @Html.DisplayFor(model => item.EndTime)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Sitting.SittingType.Name)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.GuestCount)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Status)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.FullName)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.ClientEmail)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.ClientPhoneNumber)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Notes)
+            </td>   
+
+            <td class="d-flex gap-1">
+            <form asp-action="UpdateStatus" asp-route-reservationid="@item.ReservationId" method="post" class="d-inline">
+                <input type="hidden" name="status" value="Cancelled" />
+                <input type="hidden" name="returnUrl" value="@Url.Action("MemberIndex")" />
+                <button type="submit" class="btn btn-sm btn-primary" title="Cancel">
+                    <i class="bi bi-ban" aria-label="Cancel"></i>
+                </button>
+            </form>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>
+</div>

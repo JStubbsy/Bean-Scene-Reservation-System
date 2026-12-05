@@ -1,0 +1,73 @@
+@model BeanScene.Models.Sitting
+
+@{
+    ViewData["Title"] = "Edit Sitting";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-4" >
+        <form asp-action="Edit" class="d-flex flex-column gap-2">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="SittingId" />
+
+            <div class="form-group">
+                <label asp-for="ScheduledBy" class="control-label"></label>
+                <select asp-for="ScheduledBy" asp-items="ViewBag.StaffList" class="form-select">
+                    <option value="0">-- Select a manager --</option>
+                </select>
+                <span asp-validation-for="ScheduledBy" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="SittingType" class="control-label"></label>
+                <select asp-for="SittingTypeId" asp-items="ViewBag.SittingTypeList" class="form-select">
+                    <option value="0">-- Select a sitting type --</option>
+                </select>
+                <span asp-validation-for="SittingTypeId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="SittingDate" class="control-label"></label>
+                <input asp-for="SittingDate" class="form-control" />
+                <span asp-validation-for="SittingDate" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="StartTime" class="control-label"></label>
+                <input asp-for="StartTime" class="form-control" />
+                <span asp-validation-for="StartTime" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="EndTime" class="control-label"></label>
+                <input asp-for="EndTime" class="form-control" />
+                <span asp-validation-for="EndTime" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Capacity" class="control-label"></label>
+                <input asp-for="Capacity" class="form-control" />
+                <span asp-validation-for="Capacity" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="IsClosed" class="control-label"></label>
+                <input asp-for="IsClosed" class="form-check-input" />
+                <span asp-validation-for="IsClosed" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <input type="submit" value="Save" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

@@ -1,0 +1,129 @@
+@model IEnumerable<BeanScene.Models.Reservation>
+
+@{
+    ViewData["Title"] = "Manage Reservations";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>
+        Create New
+    </a>
+</p>
+
+<form method="get" class="d-flex flex-wrap gap-2 mb-3">
+    @Html.Editor(
+        "search",                 
+        new                        
+        {
+            htmlAttributes = new   
+            {
+                placeholder = "Search...",
+                @class = "form-control form-control-sm w-auto",
+                aria_label = "Search for a reservation by client surname, email, phone no. or reservation status"
+            }
+        }
+    )
+
+    <button type="submit" class="btn btn-primary btn-sm">
+        <i class="bi bi-search me-1" aria-hidden="true"></i>Search
+    </button>
+    <a asp-action="Index" class="btn btn-secondary btn-sm">
+        <i class="bi bi-arrow-counterclockwise me-1"></i>
+        Reset
+    </a>
+</form>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.MemberNo)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.CapturedBy)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Sitting.SittingType.Name)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.FullName)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.ClientEmail)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.ClientPhoneNumber)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Sitting.SittingDate)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.StartTime)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.EndTime)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.GuestCount)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Status)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(model => item.MemberNo)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.CapturedBy)
+            </td>
+            <td>
+                    @Html.DisplayFor(model => item.Sitting.SittingType.Name)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.FullName)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.ClientEmail)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.ClientPhoneNumber)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Sitting.SittingDate)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.StartTime)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.EndTime)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.GuestCount)
+            </td>
+            <td class="status-td status-@item.Status.ToString().ToLower()">
+                @Html.DisplayFor(model => item.Status)
+            </td>
+
+            <td class="nowrap">
+                <a asp-action="Edit" asp-route-ReservationId="@item.ReservationId" class="btn btn-sm btn-outline-primary" aria-label="Edit" title="Edit">
+                    <i class="bi bi-pencil-fill"></i>
+                </a>
+                <a asp-action="Details" asp-route-ReservationId="@item.ReservationId" class="btn btn-sm btn-outline-secondary" aria-label="Details" title="Details">
+                    <i class="bi bi-book-half"></i>
+                </a>
+                <a asp-action="Delete" asp-route-ReservationId="@item.ReservationId" class="btn btn-sm btn-outline-danger" aria-label="Delete" title="Delete">
+                    <i class="bi bi-trash-fill"></i>
+                </a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

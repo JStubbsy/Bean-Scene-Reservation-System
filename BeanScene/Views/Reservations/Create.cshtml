@@ -1,0 +1,165 @@
+@model BeanScene.Models.Reservation
+
+@{
+    ViewData["Title"] = "Create Reservation";
+}
+
+<h1>@ViewData["Title"]</h1>
+<hr />
+
+<div class="row">
+    <div class="col-lg-10 col-xl-8">
+        <div class="accordion mb-4" id="reservationHelp">
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button"
+                            data-bs-toggle="collapse" data-bs-target="#reservationHelpBody"
+                            aria-expanded="false" aria-controls="reservationHelpBody">
+                        <i class="bi bi-info-circle me-2"></i>How to make a reservation
+                    </button>
+                </h2>
+                <div id="reservationHelpBody" class="accordion-collapse collapse">
+                    <div class="accordion-body">
+                        <ol class="mb-0">
+                            @if (User.IsInRole("Staff") || User.IsInRole("Manager"))
+                            {
+                                <li><strong>Staff details:</strong> pick the member (leave blank for a non-member), then pick who captured the booking.</li>
+                            }
+                            <li><strong>Client details:</strong> enter first and last name, email, and a phone number.</li>
+                            <li><strong>Booking details:</strong> choose the sitting, start and end time, and number of guests.</li>
+                            @if (User.IsInRole("Staff") || User.IsInRole("Manager"))
+                            {
+                                <li><strong>Source:</strong> select where the booking came from (Web, In Person, Email or Phone).</li>
+                            }
+                            <li><strong>Notes (optional):</strong> add any dietary needs, special occasions or seating preferences.</li>
+                            <li>Click <strong>Create reservation</strong>.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+            </div>
+        </div>
+
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+
+            @if (User.IsInRole("Staff") || User.IsInRole("Manager"))
+            {
+                <fieldset class="mb-4">
+                    <legend class="fs-5">Staff details</legend>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="MemberNo" class="form-label"></label>
+                            <select asp-for="MemberNo" asp-items="ViewBag.MemberList" class="form-select">
+                                <option value="">-- Select Member --</option>
+                            </select>
+                            <span asp-validation-for="MemberNo" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="CapturedBy" class="form-label">Captured by</label>
+                            <select asp-for="CapturedBy" asp-items="ViewBag.StaffList" class="form-select">
+                                <option value="">-- Reservation Captured By --</option>
+                            </select>
+                            <span asp-validation-for="CapturedBy" class="text-danger"></span>
+                        </div>
+                    </div>
+                </fieldset>
+            }
+
+            <fieldset class="mb-4">
+                <legend class="fs-5">Client details</legend>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="ClientFirstName" class="form-label"></label>
+                        <input asp-for="ClientFirstName" class="form-control" autocomplete="given-name" />
+                        <span asp-validation-for="ClientFirstName" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="ClientLastName" class="form-label"></label>
+                        <input asp-for="ClientLastName" class="form-control" autocomplete="family-name" />
+                        <span asp-validation-for="ClientLastName" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="ClientEmail" class="form-label"></label>
+                        <input asp-for="ClientEmail" class="form-control" autocomplete="email" />
+                        <span asp-validation-for="ClientEmail" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="ClientPhoneNumber" class="form-label"></label>
+                        <input asp-for="ClientPhoneNumber" class="form-control" autocomplete="tel" />
+                        <span asp-validation-for="ClientPhoneNumber" class="text-danger"></span>
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset class="mb-4">
+                <legend class="fs-5">Booking details</legend>
+                <div class="row g-3">
+                    <div class="col-sm-6 col-lg-3">
+                        <label asp-for="SittingId" class="form-label">Sitting</label>
+                        <select asp-for="SittingId" class="form-select" asp-items="ViewBag.SittingList"></select>
+                        <span asp-validation-for="SittingId" class="text-danger"></span>
+                    </div>
+                    <div class="col-sm-6 col-lg-3">
+                        <label asp-for="StartTime" class="form-label"></label>
+                        <select id="StartTime" name="StartTime" class="form-select" asp-items="ViewBag.StartTimeList"></select>
+                        <span asp-validation-for="StartTime" class="text-danger"></span>
+                    </div>
+                    <div class="col-sm-6 col-lg-3">
+                        <label asp-for="EndTime" class="form-label"></label>
+                        <select id="EndTime" name="EndTime" class="form-select" asp-items="ViewBag.EndTimeList"></select>
+                        <span asp-validation-for="EndTime" class="text-danger"></span>
+                    </div>
+                    <div class="col-sm-6 col-lg-3">
+                        <label asp-for="GuestCount" class="form-label"></label>
+                        <input asp-for="GuestCount" class="form-control" />
+                        <span asp-validation-for="GuestCount" class="text-danger"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="Status" class="form-label"></label>
+                        <input asp-for="Status" class="form-control" disabled />
+                    </div>
+                    @if (User.IsInRole("Staff") || User.IsInRole("Manager"))
+                    {
+                        <div class="col-sm-6">
+                            <label asp-for="Source" class="form-label"></label>
+                            <select asp-for="Source" class="form-select" asp-items="Html.GetEnumSelectList<Reservation.ReservationSource>()"></select>
+                            <span asp-validation-for="Source" class="text-danger"></span>
+                        </div>
+                    }
+                    <div class="col-12">
+                        <label asp-for="Notes" class="form-label"></label>
+                        <textarea asp-for="Notes" class="form-control" rows="3"
+                                  placeholder="Dietary requirements, special occasions, seating preferences..."></textarea>
+                        <span asp-validation-for="Notes" class="text-danger"></span>
+                    </div>
+                </div>
+            </fieldset>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Create reservation</button>
+                @{
+                    var backAction = User.IsInRole("Staff") || User.IsInRole("Manager") ? "Index"
+                                   : User.IsInRole("Member") ? "MemberIndex"
+                                   : null;
+                }
+                @if (backAction != null)
+                {
+                    <a asp-action="@backAction" class="btn btn-secondary">Cancel</a>
+                }
+                else
+                {
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">Cancel</a>
+                }
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

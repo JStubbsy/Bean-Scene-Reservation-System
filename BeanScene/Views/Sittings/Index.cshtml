@@ -1,0 +1,106 @@
+@model IEnumerable<BeanScene.Models.Sitting>
+
+@{
+    ViewData["Title"] = "Manage Sittings";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>
+        Create New</a>
+</p>
+
+<form method="get" class="d-flex flex-wrap gap-2 mb-3">
+    @Html.Editor(
+        "search",                  // Field name
+        new                        // Additional options/data
+        {
+            htmlAttributes = new   // HTML attributes added to the <input>
+            {
+                placeholder = "Search...",
+                @class = "form-control form-control-sm w-auto",
+                aria_label = "Search for a sitting"
+            }
+        }
+    )
+
+    <input type="date" name="date" value="@Context.Request.Query["date"]"
+           class="form-control form-control-sm w-auto" aria-label="Show sittings from a specific date" />
+
+    <select name="order" class="form-select form-select-sm w-auto" aria-label="Sort sittings">
+        <option value="" selected="@(ViewData["SortOrder"] == null)">Sort soonest first</option> @* Sort table via upcoming sitting first*@
+        <option value="date_desc" selected="@((string?)ViewData["SortOrder"] == "date_desc")">Sort latest first</option> @* Sort table via latest sitting first*@
+    </select>
+
+    <button type="submit" class="btn btn-primary btn-sm">
+        <i class="bi bi-search me-1" aria-hidden="true"></i>Search
+    </button>
+    <a asp-action="Index" class="btn btn-secondary btn-sm">
+        <i class="bi bi-arrow-counterclockwise me-1"></i>
+        Reset
+    </a>
+</form>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.SittingType)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.SittingDate)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.StartTime)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.EndTime)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Capacity)
+            </th>
+            <th>
+                Available
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(model => item.SittingType!.Name)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.SittingDate)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.StartTime)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.EndTime)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Capacity)
+            </td>
+            <td class="status-td status-@(item.IsClosed ? "unavailable" : "available")">
+                @(item.IsClosed ? "No" : "Yes")
+            </td>
+
+            <td class="nowrap">
+                    <a asp-action="Edit" asp-route-sittingid="@item.SittingId" class="btn btn-sm btn-outline-primary" aria-label="Edit" title="Edit">
+                        <i class="bi bi-pencil-fill"></i>
+                </a>
+                    <a asp-action="Details" asp-route-sittingid="@item.SittingId" class="btn btn-sm btn-outline-secondary" aria-label="Details" title="Details">
+                        <i class="bi bi-book-half"></i>
+                    </a>
+                    <a asp-action="Delete" asp-route-sittingid="@item.SittingId" class="btn btn-sm btn-outline-danger" aria-label="Delete" title="Delete">
+                        <i class="bi bi-trash-fill"></i>
+                    </a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

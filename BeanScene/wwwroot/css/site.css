@@ -1,3 +1,6 @@
+:root {
+}
+    
 html {
   font-size: 14px;
 }
@@ -28,4 +31,276 @@ body {
 
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
+}
+
+/*
+    Navbar: active tab
+*/
+.navbar .nav-link.active {
+    background-color: #9fd3df8a;
+    border-radius: var(--bs-border-radius);
+    font-weight: 600;
+}
+
+/*
+    Landing Page
+*/
+
+/* The white card that sits on the dark hero background */
+.landing-hero-card {
+    border-radius: 1.5rem;
+    overflow: hidden; /* keeps the right-hand panel inside the rounded corners */
+    background: #FFFFFF;
+}
+
+/* The heading: "Good coffee, good food, a table waiting for you." */
+.landing-hero-card .landing-display {
+    font-family: "Tangerine", cursive;
+    font-style: normal;
+    font-weight: 700;
+    font-size: clamp(3.5rem, 2.4rem + 4.5vw, 6.25rem);
+    line-height: 1;
+    color: var(--bean-deep);
+}
+
+/* The paragraph under the heading */
+.landing-lede {
+    max-width: 34rem;
+    margin: 0 0 2rem;
+    font-size: 1.125rem;
+    color: var(--bean-muted);
+}
+
+/* Right-hand light grey panel holding the beans */
+.landing-hero-media {
+    display: grid;
+    place-items: center;
+    padding: 2rem;
+    background: var(--bean-tint);
+}
+
+/* The bean image */
+.landing-hero-mark {
+    width: min(60%, 12rem);
+    height: auto;
+}
+
+ /* Book table button */
+
+.landing-btn-primary {
+    --bs-btn-color: #000000;
+    --bs-btn-bg: #9FD3DF;
+    --bs-btn-border-color: #9FD3DF;
+    --bs-btn-hover-color: var(--bean-deep);
+    --bs-btn-hover-bg: #BFE2EA;
+    --bs-btn-hover-border-color: #BFE2EA;
+    --bs-btn-active-color: var(--bean-deep);
+    --bs-btn-active-bg: #7FC2D1;
+    --bs-btn-active-border-color: #7FC2D1;
+    font-weight: 600;
+    padding-inline: 1.5rem;
+}
+
+@media (min-width: 768px) {
+    .landing-hero-mark {
+        width: min(100%, 20rem);
+    }
+}
+
+/* Animations: the card rises in, and the beans sway once */
+@media (prefers-reduced-motion: no-preference) {
+    @keyframes landing-float {
+        50% {
+            translate: 0 -.75rem;
+            rotate: -3deg;
+        }
+    }
+
+    @keyframes landing-rise {
+        from {
+            opacity: 0;
+            translate: 0 1.5rem;
+        }
+    }
+
+    .landing-hero-card {
+        animation: landing-rise .8s cubic-bezier(.2, .7, .2, 1) both;
+    }
+
+    .landing-hero-mark {
+        animation: landing-rise .8s .15s cubic-bezier(.2, .7, .2, 1) both, landing-float 3.5s .9s ease-in-out 1;
+    }
+}
+
+/*
+    Sitting status
+*/
+
+.container .status-available {
+    --color: #146c43;
+    --icon: '\F26A'; /* bi-check-circle-fill */
+}
+
+.container .status-unavailable {
+    --color: #b02a37;
+    --icon: '\F622'; /* bi-x-circle-fill */
+}
+
+/*
+    Reservation status (table cells)
+*/
+
+.container .status-pending {
+    --color: #a65400;
+    --icon: '\F5D4'; /* bi-three-dots */
+}
+
+.container .status-confirmed {
+    --color: #146c43;
+    --icon: '\F272'; /* bi-check2 */
+}
+
+.container .status-seated {
+    --color: #0b5ed7;
+    --icon: '\F66B'; /* bi-activity */
+}
+
+.container .status-completed {
+    --color: #0b5ed7;
+    --icon: '\F66B'; /* bi-check2-all */
+}
+
+.container .status-cancelled {
+    --color: #b02a37;
+    --icon: '\F622'; /* bi-x-circle-fill */
+}
+
+/* Table styling */
+.container .status-td {
+    color: var(--color);
+    white-space: nowrap;
+}
+
+.container .status-td::before {
+    display: inline-block;
+    font-family: bootstrap-icons !important;
+    font-weight: 400 !important;
+    line-height: 1;
+    vertical-align: middle;
+    content: var(--icon, '\F50C'); /* Load a Bootstrap Icon - default to bi-question */
+}
+
+/* Button styling */
+.container .status-buttons .btn {
+    --bs-btn-color: var(--color);
+    --bs-btn-border-color: var(--color);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--color);
+    --bs-btn-hover-border-color: var(--color);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--color);
+    --bs-btn-active-border-color: var(--color);
+}
+
+/*
+    Table assignment drag and drop
+*/
+
+.table-drop {
+    height: 100%;
+    min-height: 9rem;
+    padding: .5rem;
+    border: 2px dashed var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+    transition: border-color .15s, background-color .15s;
+}
+
+.table-drop.is-drop-target {
+    border-color: var(--bs-primary);
+    background-color: var(--bs-primary-bg-subtle);
+}
+
+.table-group + .table-group {
+    margin-top: .5rem;
+}
+
+.table-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .375rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.table-chip {
+    display: inline-flex;
+    cursor: grab;
+}
+
+.table-chip.is-dragging {
+    opacity: .4;
+}
+
+.table-drop-empty {
+    display: none;
+    margin: 0;
+    font-size: .875rem;
+    color: var(--bs-secondary-color);
+}
+
+.table-drop:not(:has(.table-chip)) .table-drop-empty {
+    display: block;
+}
+
+/* Area colours: light tint = not ticked, solid = ticked */
+.table-group {
+    --chip-subtle: var(--bs-secondary-bg-subtle);
+    --chip-border: var(--bs-secondary-border-subtle);
+    --chip-strong: var(--bs-secondary-text-emphasis);
+}
+
+.table-group[data-area="Main"] {
+    --chip-subtle: var(--bs-primary-bg-subtle);
+    --chip-border: var(--bs-primary-border-subtle);
+    --chip-strong: var(--bs-primary-text-emphasis);
+}
+
+.table-group[data-area="Outside"] {
+    --chip-subtle: var(--bs-success-bg-subtle);
+    --chip-border: var(--bs-success-border-subtle);
+    --chip-strong: var(--bs-success-text-emphasis);
+}
+
+.table-group[data-area="Balcony"] {
+    --chip-subtle: var(--bs-warning-bg-subtle);
+    --chip-border: var(--bs-warning-border-subtle);
+    --chip-strong: var(--bs-warning-text-emphasis);
+}
+
+.table-group-name {
+    font-size: .75rem;
+    font-weight: 600;
+    color: var(--chip-strong);
+    margin-bottom: .25rem;
+}
+
+.table-chip .btn {
+    font-weight: 500;
+    min-width: 3rem;
+    --bs-btn-color: var(--chip-strong);
+    --bs-btn-bg: var(--chip-subtle);
+    --bs-btn-border-color: var(--chip-border);
+    --bs-btn-hover-color: var(--chip-strong);
+    --bs-btn-hover-bg: var(--chip-border);
+    --bs-btn-hover-border-color: var(--chip-strong);
+    /* ticked (Bootstrap uses the "active" variables for .btn-check:checked) */
+    --bs-btn-active-color: var(--bs-body-bg);
+    --bs-btn-active-bg: var(--chip-strong);
+    --bs-btn-active-border-color: var(--chip-strong);
+}
+
+/* Tick mark so selection doesn't rely on colour alone */
+.btn-check:checked + .btn::before {
+    content: "✓ ";
 }
